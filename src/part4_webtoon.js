@@ -14,7 +14,7 @@ const LIB = {
   pictogram: { won: '₩ 돈 기호 · 비용', sweat: '땀방울 · 압박', question: '물음표 · 미확인 쟁점', exclaim: '느낌표 · 새 사실' },
   narratives: ['일상·공감형', '발견·반전형', '갈등·대립형', '성장·변화형', '성취·카타르시스형']
 };
-const SRC_LABEL = { A: '기사 A', B: '기사 B', '레마': '레마(연결)' };
+const SRC_LABEL = { A: '기사 A', B: '기사 B', '레마': '레마(연결)', me: '내 문장' };
 
 function linesSVG(kind) {
   if (!kind || kind === 'none') return '';
@@ -78,15 +78,11 @@ function renderPanel(cut, idx = 0) {
 // small, scaled clone for thumbnails on the map / monitor
 function panelThumbURL(cut) { return cut.img || `assets/bg_${LIB.bg[cut.bg] ? cut.bg : 'room'}.webp`; }
 
-// ───────────── demo data (서울신문 → 뉴시스). All article text paraphrased; quotes kept short. ─────────────
 const DEMO = {
   A: { url: 'https://www.seoul.co.kr/news/newsView.php?id=20261115500021', title: '“AI로 부정행위 했다” 세무사 수석 합격자, 유튜브서 자백', outlet: '서울신문', section: '사회', date: '2026-11-15',
     body: '[요약·재서술] 올해 세무사 시험 수석 합격자가 전자기기와 생성형 AI로 부정행위를 했다고 인정하고 경찰에 자수했다. 공인회계사 1차 시험에서도 같은 방식이었다고 밝혔다. 유튜브 영상에서 실명을 밝히고 사과했으며, 합격 수기·인터뷰에서 거짓 해명을 한 것도 시인했다. 성실하게 준비해 온 수험생들에게 실망과 허탈감을 줬고 시험의 공정성에 대한 신뢰를 훼손했다고 사과했다. 유사 범행을 막기 위해 구체적 수법은 공개하지 않았다. 1차 시험 400점 만점에 397.5점, 세법학개론 전체 평균이 30점대였던 점이 의혹의 배경이 됐다.' },
-  order: {
-    summary: '올해 세무사 시험 수석 합격자가 AI를 이용한 부정행위를 인정하고 자수했다.',
-    orders: { reporter: '기사를 테마와 레마로 나누고, 다른 면으로 넘길 바통(레마) 후보를 세 개 뽑을 것.', pd: '두 기사의 성격을 보고 웹툰체·숏츠체·팟캐스트체 적합도를 매길 것. 고르는 건 독자.', artist: '고른 매체의 표현·서사 특성을 기사 근거와 함께 정해 만들 것(웹툰 4컷 · 팟캐스트 4단계).' },
-    guardrails: ['부정행위 수법은 추측해 그리지 않는다(기사도 비공개)', '실존 인물의 얼굴을 특정하지 않는다', '기사 문장은 재서술하고 인용은 짧게', '확정되지 않은 사실은 단정하지 않는다']
-  },
+  B: { url: 'https://www.newsis.com/view/NISX20251113_0003401797', title: '수능 끝나도 평생 사교육…취업 위한 학원비 5년새 20% 올라', outlet: '뉴시스', section: '금융', date: '2025-11-14',
+    body: '[요약·재서술] NH농협은행이 최근 5년(2020~2024) 고객 403만 명의 카드 데이터 2938만 건을 분석한 결과, 교육 관련 소비가 전 연령대에서 늘었다. 자격증·직업훈련 분야 평균 결제단가는 29만 원으로 5년 새 20% 올라 분야 중 상승률이 가장 컸다. 20대의 교육 결제단가 증가율은 8%로 다른 세대 평균(4%)의 두 배였다. 취업 준비와 자기계발이 일상이 되면서 교육비 부담이 커지고 있다는 분석이다.' },
   analysis: {
     units: [
       { schema: '제목', text: '세무사 수석 합격자, AI 부정행위 자백', tr: '테마', why: '무엇에 대한 기사인지' },
@@ -98,54 +94,100 @@ const DEMO = {
       { schema: '반응', text: '시험 공정성·전문직 신뢰 훼손 언급', tr: '레마', why: '제도 신뢰라는 새 관점' },
       { schema: '결과·전망', text: '모방 막으려 구체적 수법은 비공개', tr: '레마', why: '재발 방지라는 다음 논점' }
     ],
-    theme: '세무사 수석의 AI 부정행위 자백',
-    candidates: [
-      { rheme: '정직하게 준비한 수험생', why: '피해의 초점이 성실히 준비한 사람들로 옮겨간다. 그들이 치르는 준비 비용은?', section: '경제·금융', query: '취업 학원비 5년새 20%' },
-      { rheme: '시험 공정성에 대한 신뢰', why: '개인 일탈을 넘어 국가자격시험 제도의 신뢰 문제로 커진다.', section: '정치·행정', query: '국가자격시험 부정행위 대책' },
-      { rheme: '수법 비공개와 재발 방지', why: '같은 일이 반복되지 않으려면 시험장이 무엇을 바꿔야 하나.', section: 'IT·교육', query: '시험장 AI 커닝 방지 대책' }
-    ]
+    theme: '세무사 수석의 AI 부정행위 자백', rheme: '정직하게 준비한 수험생'
   },
-  B: { url: 'https://www.newsis.com/view/NISX20251113_0003401797', title: '수능 끝나도 평생 사교육…취업 위한 학원비 5년새 20% 올라', outlet: '뉴시스', section: '금융', date: '2025-11-14',
-    body: '[요약·재서술] NH농협은행이 최근 5년(2020~2024) 고객 403만 명의 카드 데이터 2938만 건을 분석한 결과, 교육 관련 소비가 전 연령대에서 늘었다. 자격증·직업훈련 분야 평균 결제단가는 29만 원으로 5년 새 20% 올라 분야 중 상승률이 가장 컸다. 20대의 교육 결제단가 증가율은 8%로 다른 세대 평균(4%)의 두 배였다. 취업 준비와 자기계발이 일상이 되면서 교육비 부담이 커지고 있다는 분석이다.' },
-  bAnalysis: {
-    summary: '카드 데이터로 본 교육비: 자격증·직업훈련 결제단가가 5년새 20% 올라 가장 큰 폭',
-    theme: '시험·취업을 준비하는 데 드는 비용', rheme: '20대 교육 결제단가 증가율이 다른 세대의 2배',
-    link: "A의 레마 '정직하게 준비한 수험생'이 B에서는 '준비하는 사람들이 내는 비용'이라는 테마가 된다.",
-    facts: ['자격증·직업훈련 평균 결제단가 29만 원, 5년새 20%↑(분야 중 최대)', '20대 교육 결제단가 증가율 8%, 다른 세대 평균 4%의 두 배', '근거: NH농협은행 카드 데이터 2938만 건(2020~2024)']
+  link: { hook: '아직 아무도 이 둘을 안 엮었어요', why: "A의 레마 ‘정직하게 준비한 수험생’이 B에서는 ‘준비하는 사람이 치르는 비용’이라는 테마가 된다.", bTheme: '시험·취업을 준비하는 데 드는 비용' },
+  evidence: {
+    eA: { src: 'A', quote: '“AI로 부정행위 했다”', note: '수석 합격자가 자백하고 자수', outlet: '서울신문', section: '사회면' },
+    eA2: { src: 'A', quote: '“성실히 준비한 수험생에게 허탈감”', note: '자백 영상 속 사과 내용(요약)', outlet: '서울신문', section: '사회면' },
+    eB: { src: 'B', quote: '“취업 위한 학원비 5년새 20% 올라”', note: 'NH농협은행 카드 데이터 2938만 건 분석', outlet: '뉴시스', section: '금융면' }
   },
-  searchList: ['수능 끝나도 평생 사교육…취업 위한 학원비 5년새 20% 올라 (뉴시스·금융)', '1인당 사교육비 역대 최고…"물가 상승 감안 시 크게 안 늘어" (뉴시스·교육)', '학령인구 감소에도 사교육 총액 역대급 (아시아경제·경제)'],
-  fit: { webtoon: { score: 92, why: '부정한 수석 vs 정직한 수험생, 인물 대비가 뚜렷하다' }, shorts: { score: 74, why: '‘5년새 20%’ 같은 수치 변화는 짧은 화면에 강하다' }, podcast: { score: 81, why: '‘준비 비용’은 금융학의 해석이 붙어야 이어진다' }, pick: 'webtoon' },
-  script: {
-    narrative: { type: '갈등·대립형', why: '기사 A(AI로 시험을 통과한 수석)와 기사 B(돈과 시간을 들여 정직하게 준비하는 수험생)가 같은 시험을 두 입장에서 보여 준다.' },
-    expressive: [
-      { feature: '사각형 말풍선', why: '자백 사실과 학원비 수치는 인물의 말이 아니라 뒷설명이라서' },
-      { feature: '방사형 말풍선', why: '기사 속 ‘허탈감’이라는 강한 반응을 수험생의 목소리로 옮겨서' },
-      { feature: '개념 효과글자 ‘+20%’', why: '확인된 수치 변화를 글자 형상으로 보여 주려고' },
-      { feature: '₩ · 땀방울 픽토그램', why: '비용과 부담이 반복되는 개념이라 기호로 고정' },
-      { feature: '선 없음 → 사선 빗금', why: '사실 서술은 차분하게, 비용 압박 장면만 빗금으로' }
-    ],
-    cuts: [
-      { n: 1, source: 'A', fact: '수석 합격자가 AI를 이용한 부정행위를 인정하고 자수했다(서울신문).', img: 'assets/demo_1.webp', ratio: '1080/793', lines: 'none',
-        caption: '세무사 시험 수석 합격자가\nAI 부정행위를 자백했다.', evidence: 'AI로 부정행위', role: '갈등·대립의 한쪽 — 부정한 방법으로 시험을 통과한 수석. 사건(테마)을 담담하게 연다.',
-        why: { caption: '자백했다는 사실은 인물의 말이 아니라 사건 설명이라 사각형 말풍선(내레이션)에 담았다.', lines: '사실을 전하는 첫 컷이라 효과선을 쓰지 않고(선 없음) 중립을 지켰다.' }, prompt: 'Panel 1: a tense national exam hall, a man in a suit seen from behind under a harsh spotlight at a desk, other examinees blurred. Modern Naver webtoon style, no text.' },
-      { n: 2, source: '레마', fact: '그는 성실히 준비해 온 수험생들에게 허탈감을 줬다며 사과했다(서울신문).', img: 'assets/demo_2.webp', ratio: '1080/768', lines: 'radial',
-        bubbles: [{ type: 'burst', text: '그럼 정직하게\n준비한 우리는?!', invented: true, pos: { left: '3%', top: '5%', maxWidth: '46%' } }], pictogram: 'sweat', picPos: { left: '33%', top: '30%' }, evidence: '허탈감', role: '레마 — 시선이 ‘정직하게 준비한 수험생’에게 옮겨 가며 대립의 다른 쪽이 등장한다.',
-        why: { bubbles: ['기사 속 ‘허탈감’이라는 강한 감정 반응을 수험생의 목소리로 옮겨 방사형 말풍선으로. 실제 발언이 아니라 ‘재구성 대사’로 표시했다.'], pic: '당혹과 부담을 땀방울 하나로 요약했다.', lines: '레마가 드러나는 전환점이라 방사형 효과선으로 이 반응에 시선을 모았다.' },
-        prompt: 'Panel 2: close-up of the job-seeker (messy black hair, gray hoodie) shocked, looking at phone news, dramatic speed lines. Modern Naver webtoon style, no text.' },
-      { n: 3, source: 'B', fact: '취업 준비와 자기계발이 일상이 되며 교육비 부담이 커졌다(뉴시스).', img: 'assets/demo_3.webp', ratio: '1080/815', lines: 'none',
-        caption: '정직하게 준비하는 길에도\n값이 붙는다.', pictogram: 'won', picPos: { right: '8%', top: '22%' }, evidence: '교육비 부담', role: '연결 — A의 레마(정직하게 준비한 수험생)가 B의 테마(준비하는 데 드는 비용)가 되는 다리 컷.',
-        why: { caption: 'A에서 B로 넘어가는 서술이라 사각형 말풍선. 비용을 묻는 질문으로 다음 컷의 수치를 예고한다.', pic: '‘비용’이라는 개념이 B 전체에 반복돼 ₩ 기호로 고정했다.' },
-        prompt: 'Panel 3: the job-seeker at a private academy front desk at night looking at a payment screen, worried, coins and receipts on the counter. Modern Naver webtoon style, no text.' },
-      { n: 4, source: 'B', fact: '자격증·직업훈련 평균 결제단가 29만 원, 5년새 20% 상승(뉴시스).', img: 'assets/demo_4.webp', ratio: '1080/623', lines: 'none',
-        caption: '자격증·직업훈련 학원비,\n5년새 20% 올랐다.', emphasis: '20%', effect_text: '+20%', fxPos: { right: '5%', top: '6%', fontSize: '10cqw' }, evidence: '20%', role: '대립의 결과 — 정직하게 준비하는 쪽이 치르는 비용이 커졌다는 B의 핵심 사실로 마무리.',
-        why: { caption: '수치는 사실 서술이라 사각형 말풍선, 핵심 수치 ‘20%’만 굵은 서체·빨강으로 강조했다.', fx: '확인된 수치 변화(5년새 20%)를 계단처럼 커지는 효과글자로 보여 줬다. 기사에 없는 숫자는 쓰지 않는다.' },
-        prompt: 'Panel 4: split composition — left a short stack of receipts, right a much taller stack, the job-seeker sighing between them. Modern Naver webtoon style, no text.' }
-    ]
-  },
-  review: [
-    { n: 1, verdict: '통과', check: '사실 대조', issue: '기사 A 제목·리드와 일치' },
-    { n: 2, verdict: '수정', check: '인용 대조', issue: '실제 발언이 아님 → ‘재구성 대사’ 표시 확인' },
-    { n: 3, verdict: '수정', check: '사실 대조', issue: '원문에 없는 해석(‘값이 붙는다’)', field: 'caption', fixed: '정직하게 준비하는 데\n드는 돈은?' },
-    { n: 4, verdict: '통과', check: '사실 대조', issue: '기사 B의 수치(5년새 20%)와 일치' }
-  ]
+  draft: ['세무사 시험 수석 합격자가 AI로 부정행위를 했다.', '정직하게 준비한 수험생만 손해를 봤다.', '취업 학원비는 5년 새 20%나 폭등했다!', '결국 시험 비용은 수험생이 떠안는 구조다.'],
+  fixes: [
+    { kind: 'insert', after: 1, text: '정직하게 준비하려면 시간만큼 돈도 든다.', why: '여백 — 두 문장을 잇는 한 줄' },
+    { kind: 'replace', at: 2, text: '취업 학원비는 5년 새 20% 올랐다.', why: '근거·표현 — 기사에 있는 말로' },
+    { kind: 'replace', at: 3, text: '내가 보기엔, 결국 시험 비용은 수험생이 떠안는 구조다.', why: '관점 — 내 의견이라고 밝히기' }
+  ],
+  questions: ['누가 비용을 치르나?', '두 기사는 어디서 만나나?', '왜 지금 중요할까?']
 };
+
+// ───────────── translator: my sentences → webtoon cuts (작가는 고치지 않고 글자 그대로 그린다) ─────────────
+const TOPIC_A = /수석|부정행위|합격자|시험|수험생|정직|AI/;
+const TOPIC_B = /학원비|학원|교육비|비용|돈|결제|20%/;
+const CONNECT = /^(그래서|그런데|하지만|그러나|결국|즉|게다가|이처럼|그러니|특히|또한|따라서)/;
+const EXCESS = /폭등|폭락|충격|경악|난리|대박|미쳤|!/;
+const OPINION = /구조다|해야 한다|문제다|라고 본다|생각한다|뿐이다|셈이다/;
+const LABELED = /^(내가 보기엔|내 생각엔|나는 |내 관점에서)/;
+function readSentence(s) {
+  const a = TOPIC_A.test(s), b = TOPIC_B.test(s);
+  const ex = s.match(EXCESS);
+  return { a, b, excess: ex ? (ex[0] === '!' ? '느낌표' : ex[0]) : null, opinion: OPINION.test(s) || LABELED.test(s), labeled: LABELED.test(s), num: (s.match(/\d+(\.\d+)?%/) || s.match(/\d+(\.\d+)?/) || [null])[0] };
+}
+function evidenceFor(s) {
+  if (/학원비|20%|교육비|결제/.test(s)) return 'eB';
+  if (/수석|부정행위|합격자/.test(s)) return 'eA';
+  if (/정직|수험생|허탈|손해/.test(s) && !/돈|비용|학원/.test(s)) return 'eA2';
+  return null;
+}
+function breakLine(s, n = 15) {
+  s = s.replace(/\s+/g, ' ').trim(); if (s.length <= n) return s;
+  const mid = Math.floor(s.length / 2); let k = s.lastIndexOf(' ', mid); if (k < 4) k = s.indexOf(' ', mid); if (k < 0) return s;
+  const second = s.slice(k + 1); return s.slice(0, k) + '\n' + (second.length > n + 4 ? breakLine(second, n) : second);
+}
+function shortQ(s, n = 12) { s = s.replace(/[.!?]+$/, ''); return s.length > n ? s.slice(0, n) + '…' : s; }
+function cutFor(sent, idx) {
+  const s = sent.text, r = readSentence(s);
+  const base = { n: idx + 1, id: sent.id, source: 'me', text: s, ev: evidenceFor(s), lines: 'none' };
+  // 1) 표현적 특성 — 과장된 문장은 작가가 글자 그대로 외침 말풍선 + 방사형 효과선으로 그린다
+  if (r.excess) {
+    const m = s.match(/(\d+%)\S*\s*(폭등|폭락|충격|난리)?/);
+    const shout = (m ? m[0].replace(/했다|이다|다$/g, '') : s.replace(/[.!?]/g, '').slice(-9)).trim() + '!';
+    return { ...base, img: /학원|20%|비용/.test(s) ? 'assets/demo_4.webp' : 'assets/demo_2.webp', ratio: /학원|20%|비용/.test(s) ? '1080/623' : '1080/768', lines: 'radial',
+      bubbles: [{ type: 'burst', text: breakLine(shout, 8), pos: { left: '4%', top: '6%', maxWidth: '52%' } }], effect_text: r.excess === '느낌표' ? null : r.excess + '!', fxPos: { right: '5%', bottom: '10%', fontSize: '9cqw' }, flag: 'excess' };
+  }
+  // 2) 의견 — 밝힌 의견은 둥근 말풍선 + ‘내 관점’, 밝히지 않은 의견은 사실처럼 해설 박스(사각형)로 그려진다
+  if (r.opinion) {
+    const cut = { ...base, bg: 'room', cast: [{ who: 'jobseeker', expr: 'worry', pos: 'right', size: 'close' }] };
+    if (r.labeled) return { ...cut, bubbles: [{ type: 'round', text: breakLine(s.replace(/[.]$/, ''), 13), pos: { left: '4%', top: '8%', maxWidth: '62%' } }], mine: true };
+    return { ...cut, caption: breakLine(s, 14), capPos: { left: '4%', top: '6%' }, flag: 'opinion' };
+  }
+  // 3) 사실 — 사각형 해설(내레이션). 장면은 문장이 가리키는 쪽으로
+  let img = null, ratio = null, extra = {};
+  if (r.a && r.b) { img = 'assets/demo_3.webp'; ratio = '1080/815'; extra = { pictogram: 'won', picPos: { right: '8%', top: '22%' } }; }
+  else if (/수석|부정행위|합격자/.test(s)) { img = 'assets/demo_1.webp'; ratio = '1080/793'; }
+  else if (/정직|수험생|손해|허탈/.test(s)) { img = 'assets/demo_2.webp'; ratio = '1080/768'; extra = { pictogram: 'sweat', picPos: { left: '33%', top: '30%' } }; }
+  else if (/학원비|교육비|결제|20%/.test(s)) { img = 'assets/demo_4.webp'; ratio = '1080/623'; if (r.num && /%/.test(r.num)) extra = { effect_text: '+' + r.num, fxPos: { right: '5%', top: '6%', fontSize: '10cqw' }, emphasis: r.num }; }
+  if (img) return { ...base, img, ratio, caption: breakLine(s, 15), ...extra };
+  const bg = /시험|교실/.test(s) ? 'exam' : /회사|직장|사무/.test(s) ? 'office' : /거리|도시/.test(s) ? 'street' : /병원/.test(s) ? 'hospital' : /법원|재판/.test(s) ? 'court' : /시장|물가/.test(s) ? 'market' : /지하철|출근/.test(s) ? 'subway' : 'room';
+  return { ...base, bg, cast: [{ who: 'jobseeker', expr: 'neutral', pos: 'right' }], caption: breakLine(s, 15) };
+}
+// whole draft → cuts + gaps + issues (the signals and the department comments)
+function translateDraft(sents) {
+  const items = [], issues = [];
+  sents.forEach((sent, i) => {
+    const cut = cutFor(sent, i); items.push({ type: 'cut', id: sent.id, cut });
+    const r = readSentence(sent.text);
+    if (cut.flag === 'excess') {
+      issues.push({ key: 'excess:' + sent.id, target: sent.id, depts: ['artist', 'researcher'], view: '표현 · 근거', order: 2,
+        text: `사실 문장인데 ‘${r.excess}’ 때문에 외침 말풍선과 방사형 효과선이 그려졌어요. 기사에는 ${DEMO.evidence.eB.quote.replace(/“|”/g, '‘').replace(/‘$/, '’')}예요.` });
+    }
+    if (cut.flag === 'opinion') issues.push({ key: 'opinion:' + sent.id, target: sent.id, depts: ['lead'], view: '사실·관점', order: 3, text: '의견인데 사실처럼 쓰여 해설 박스(사각형)로 그려졌어요. 내 관점인지 밝혀 주세요.' });
+    if (r.num && !evidenceFor(sent.text)) issues.push({ key: 'num:' + sent.id, target: sent.id, depts: ['researcher'], view: '근거', order: 1, text: '이 숫자는 어느 기사에서 왔나요? 근거 카드가 비어 있어요.' });
+    const nx = sents[i + 1];
+    if (nx) {
+      const r2 = readSentence(nx.text);
+      const jump = ((r.a && !r.b) && (r2.b && !r2.a)) || ((r.b && !r.a) && (r2.a && !r2.b));
+      if (jump && !CONNECT.test(nx.text)) {
+        items.push({ type: 'gap', id: 'gap:' + sent.id, after: sent.id });
+        issues.push({ key: 'gap:' + sent.id, target: 'gap:' + sent.id, depts: ['pd'], view: '흐름', order: 0, text: `‘${shortQ(sent.text)}’에서 ‘${shortQ(nx.text)}’로 넘어가는 이유가 없어요. 두 문장을 잇는 한 줄이 필요해요.` });
+      }
+    }
+  });
+  issues.sort((a, b) => a.order - b.order);
+  return { items, issues };
+}
+function gapPanel(id) {
+  const g = el('div', 'wt-gap'); g.dataset.id = id;
+  g.innerHTML = '<b>여백</b><span>이어 줄 문장이 없어서 작가가 그릴 게 없는 자리</span><em>탭하면 두 문장 사이로 커서가 가요</em>';
+  return g;
+}

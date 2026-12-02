@@ -1,6 +1,4 @@
-// ───────────── office life: everyone keeps moving and talking at the same time ─────────────
-// DUTY = agents the pipeline is directing right now. Everyone else wanders their area, mutters and
-// chats with each other. On-duty agents still mutter while they wait (for Claude or for the reader).
+// ───────────── office life: everyone keeps moving and talking ─────────────
 let STAGE = -1;
 const DUTY = new Set();
 function duty(...ids) { DUTY.clear(); ids.forEach(i => DUTY.add(i)); }
@@ -8,64 +6,36 @@ function onDuty(...ids) { ids.forEach(i => DUTY.add(i)); }
 function offDuty(...ids) { ids.forEach(i => DUTY.delete(i)); }
 
 const AREA = {
-  chief: [P(760, 352), P(700, 386), P(822, 378), P(735, 332), P(660, 410)],
-  reporter: [P(470, 470), P(540, 448), P(425, 518), P(522, 505), P(598, 470)],
-  pd: [P(1000, 350), P(930, 376), P(895, 402), P(965, 396), P(860, 430)],
-  artist: [P(1060, 614), P(1000, 598), P(1150, 640), P(900, 600), P(1185, 668)]
+  lead: [SPOTS.leadDesk, SPOTS.leadOut, SPOTS.leadWatch],
+  researcher: [SPOTS.researcherHome, SPOTS.board, SPOTS.boardWatch],
+  pd: [SPOTS.pdHome, SPOTS.pdOut],
+  artist: [SPOTS.artistHome, SPOTS.artistOut, SPOTS.scrollSpot],
+  me: [SPOTS.meDesk]
 };
-const SOCIAL = [P(700, 480), P(640, 560), P(782, 540), P(605, 470), P(840, 470), P(720, 600)];
+const SOCIAL = [SPOTS.hub, SPOTS.meRight, SPOTS.meBack, SPOTS.leadWatch];
 
-// one-liners per stage (-1 before a run, 0~5 steps, 6 after publishing)
 const LINES = {
   '-1': {
-    chief: ['오늘은 어떤 기사가 들어올까', '독자 탭 기다리는 중…', '지시서 양식 준비 완료', '바통은 레마로 넘긴다, 잊지 마'],
-    reporter: ['칠판 깨끗하게 지워 뒀어요', '테마, 레마… 테마, 레마…', '다른 면 기사도 훑어보는 중', '분필 새로 꺼냈어요'],
-    pd: ['요즘 숏츠 반응 보셨어요?', '웹툰체 반응 좋던데', '편성표 정리 중', '팟캐스트 게스트 고민 중…'],
-    artist: ['말풍선 4종 세팅 끝', '효과선 브러시 점검 중', '표정 시트 다시 보는 중', '배경 아홉 장 준비됐어요']
+    lead: ['오늘은 어떤 기사가 올까', '우선순위 보드 정리 중', '생각은 애널리스트가, 나머지는 우리가', '발행 전 검수표 준비 완료'],
+    researcher: ['연결 보드에 핀 새로 꽂았어요', '테마, 레마… 다른 면은 어디로 이어질까', '근거 카드 양식 점검 중', '빨간 실 넉넉히 감아 뒀어요'],
+    pd: ['위에서 아래로, 흐름이 끊기는 데를 본다', '여백 찾는 눈 풀어 두는 중', '타임라인 깨끗하게 비워 뒀어요', '오늘은 숏츠 반응도 볼까'],
+    artist: ['내 글 그대로 그린다, 고치지 않고', '말풍선 4종 세팅 끝', '효과선은 내용이 부를 때만', '두루마리 새 종이 걸어 뒀어요'],
+    me: ['오늘은 뭘 엮어 볼까', '관심 기사 하나만 골라 보자']
   },
-  0: { chief: ['들어왔다!'], reporter: ['무슨 기사지?'], pd: ['어느 면이에요?'], artist: ['오, 새 기사!'] },
-  1: {
-    chief: ['지켜야 할 선부터 적자', '부서별로 한 줄씩…'],
-    reporter: ['지시서 기다리는 중', '분필 준비 완료'],
-    pd: ['취재부가 먼저겠네', '어느 면 기사예요?', '매체 후보 미리 볼까'],
-    artist: ['컷은 4컷이겠지?', '스케치북 펼쳐 둘게요', '레퍼런스 찾아 두는 중']
-  },
-  2: {
-    chief: ['레마가 핵심이야', '칠판 잘 쓰고 있네', '천천히 골라도 돼'],
-    reporter: ['어느 바통이든 이어 볼게요', '다른 면으로 넘어가야 해', '노란 줄이 레마예요'],
-    pd: ['어떤 바통이 올까', '편성 회의 준비해 둘게요', 'TV 켜 둘까'],
-    artist: ['A 기사 분위기 꽤 무겁네', '배경은 시험장이 어울리려나', '표정 시트 넘겨 보는 중']
-  },
-  3: {
-    chief: ['고르는 건 독자야', '점수는 참고만'],
-    reporter: ['B 원문 다시 확인 중', '연결 근거 메모해 둘게요'],
-    pd: ['웹툰이 제일 높게 나왔네', '숏츠도 나쁘지 않은데'],
-    artist: ['웹툰체면 좋겠다', '혹시 숏츠면…?', '펜 잡을 준비 완료']
-  },
-  4: {
-    chief: ['검수 테이블 정리해 둘게', '원문 대조표 준비 중'],
-    reporter: ['수치 출처 붙였죠?', '레마가 2컷에 살아야 해'],
-    pd: ['썸네일 각 나온다', '4컷 임팩트 기대돼'],
-    artist: ['선 정리 중…', '말풍선 위치 조정 중', '톤 맞추는 중']
-  },
-  5: {
-    chief: ['한 컷씩 원문이랑 대조', '인용은 특히 꼼꼼히'],
-    reporter: ['통과해라…', '사실 대조면 자신 있어요'],
-    pd: ['보도 시간 맞출게요', '두근두근'],
-    artist: ['수정 바로 할게요', '재구성 표시 넣었어요']
-  },
-  6: {
-    chief: ['다음 관심 기사 기다린다', '오늘 바통 잘 넘겼어'],
-    reporter: ['B 기사로 또 이어 볼까요?', '칠판 지울게요'],
-    pd: ['반응 체크해 볼게요', '다음엔 숏츠 편성해요'],
-    artist: ['다음엔 숏츠도 그려 보고 싶다', '원화 정리해 둘게요']
-  }
+  0: { lead: ['들어왔다!'], researcher: ['어느 면 기사예요?'], pd: ['오, 새 기사'], artist: ['무슨 이야기지?'], me: ['이거 계속 신경 쓰였어'] },
+  1: { lead: ['부서별로 한 줄씩', '코멘트 관점부터 정해 두자'], researcher: ['배정 기다리는 중'], pd: ['흐름은 제가 볼게요'], artist: ['번역 준비 완료'], me: ['내가 쓸 차례가 오겠지'] },
+  2: { lead: ['레마가 바통이야'], researcher: ['아직 아무도 이 둘을 안 엮었어요', '빨간 실 연결 중…'], pd: ['어느 면으로 넘어갈까'], artist: ['배경은 시험장이 어울리려나'], me: ['두 기사가 이렇게 이어진다고?'] },
+  3: { lead: ['다듬지 말고 막 써도 돼'], researcher: ['근거 카드는 왼쪽에 있어요'], pd: ['기다리는 중'], artist: ['펜 잡고 대기'], me: ['생각나는 대로 다섯 줄…', '시작 질문 칩 써 볼까'] },
+  4: { lead: ['작가가 번역 중이야'], researcher: ['수치 출처 붙어 있죠?'], pd: ['내려 보면서 볼게요'], artist: ['글자 그대로 그리는 중…', '이 문장은 사각형 말풍선이네'], me: ['내 글이 웹툰이 된다'] },
+  5: { lead: ['코멘트가 많네, 순서 정리할게'], researcher: ['폭등은 기사에 없는 말이에요'], pd: ['여기 여백이 있어요'], artist: ['효과선이 너무 세요'], me: ['아 여기서 끊기는구나'] },
+  6: { lead: ['여백부터 고쳐 봐요'], researcher: ['근거랑 맞춰 볼게요'], pd: ['오, 이어졌다'], artist: ['다시 그리는 중!'], me: ['고치는 대로 바뀐다'] },
+  7: { lead: ['사실과 의견 구분 확인'], researcher: ['원문 링크 붙였어요'], pd: ['내보내기 준비'], artist: ['크레딧 넣었어요'], me: ['발행은 내가 누른다'] },
+  8: { lead: ['좋은 브리핑이었어', 'B의 레마가 다음 소재야'], researcher: ['다음 연결도 찾아 둘게요'], pd: ['흐름 좋았어요'], artist: ['다음엔 숏츠로도 그려 볼까요'], me: ['내 생각이 정리됐다'] }
 };
-// two-person small talk; {v} = current card version
 const CHATS = {
-  '-1': [['오늘 1면 뭐예요?', '독자가 탭해야 알죠!'], ['커피 한 잔?', '좋아요, 라떼로!'], ['레마 찾는 거 재밌어요', '바통 놓치지 마요~'], ['숏츠체는 언제 나와요?', '다음 실험 때요!'], ['어제 웹툰 반응 봤어요?', '댓글 많이 달렸던데요'], ['칠판 지워 놨어요', '고마워요!']],
-  run: [['지금 카드 몇 버전이에요?', 'v{v}! 계속 쌓이는 중'], ['취재부 칠판 봤어요?', '노란 줄이 바통이래요'], ['독자가 직접 고른대요', '그게 이 편집국 핵심이지'], ['우리 차례 곧 오겠다', '준비해 둘게요']],
-  6: [['수고했어요!', '다음 기사도 가 보죠'], ['B 기사 반응 좋을 듯', '연결이 자연스러웠어요']]
+  '-1': [['오늘 연결 보드 봤어요?', '빨간 실이 또 늘었던데요'], ['커피 한 잔?', '좋아요, 라떼로!'], ['여백 찾는 거 재밌어요', '고치는 건 애널리스트 몫!'], ['숏츠는 언제 해요?', '다음 실험 때요!']],
+  run: [['지금 카드 몇 버전이에요?', 'v{v}! 계속 쌓이는 중'], ['우리가 대신 고쳐 주면 안 되죠?', '안 되죠, 짚어만 줘요'], ['코멘트 겹치면?', '핀 하나로 묶어요'], ['애널리스트 차례예요', '조용히 기다리자']],
+  8: [['수고했어요!', '다음 기사도 가 보죠'], ['발행 반응 좋을 듯', '근거가 탄탄했어요']]
 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const lineFor = ag => pick(LINES[STAGE]?.[ag.id] || LINES['-1'][ag.id]);
@@ -87,7 +57,7 @@ async function chatWith(a, b) {
     const [ok1, ok2] = await Promise.all([a.walkTo(pa, { ambient: true, status: '잡담하러' }), (async () => { await wait(300 + Math.random() * 500); return b.walkTo(pb, { ambient: true, status: '잡담하러' }); })()]);
     if (!ok1 || !ok2 || DUTY.has(a.id) || DUTY.has(b.id)) return;
     a.faceTo(b); b.faceTo(a); a.el.classList.add('chat'); b.el.classList.add('chat');
-    const pool = STAGE === -1 ? CHATS['-1'] : STAGE === 6 ? CHATS[6] : CHATS.run;
+    const pool = STAGE === -1 ? CHATS['-1'] : STAGE === 8 ? CHATS[8] : CHATS.run;
     const [l1, l2] = pick(pool).map(t => esc(t.replace('{v}', Math.max(0, CARD.ver))));
     a.mutter(l1, 2600); await wait(1100);
     if (DUTY.has(b.id)) return;
@@ -95,7 +65,7 @@ async function chatWith(a, b) {
     if (Math.random() < .5 && !DUTY.has(a.id)) { a.mutter(pick(['ㅋㅋ 그러게요', '맞아요', '오 좋네요', '그럼 이따 봐요']), 1500); await wait(1500); }
   } finally {
     a.chatting = b.chatting = false; a.el.classList.remove('chat'); b.el.classList.remove('chat');
-    for (const ag of [a, b]) if (!DUTY.has(ag.id)) { const back = nearPoint(ag); setTimeout(() => { if (!DUTY.has(ag.id) && !ag.chatting) ag.walkTo(back, { ambient: true, after: STAGE === -1 || STAGE === 6 ? '대기' : ag.task }); }, 300 + Math.random() * 700); }
+    for (const ag of [a, b]) if (!DUTY.has(ag.id)) { const back = nearPoint(ag); setTimeout(() => { if (!DUTY.has(ag.id) && !ag.chatting) ag.walkTo(back, { ambient: true, after: STAGE === -1 || STAGE === 8 ? '대기' : ag.task }); }, 300 + Math.random() * 700); }
   }
 }
 async function lifeLoop(ag) {
@@ -109,10 +79,11 @@ async function lifeLoop(ag) {
       continue;
     }
     const r = Math.random();
+    if (ag.id === 'me') { if (r < .3 && ambientCount() < 2) ag.mutter(esc(lineFor(ag)), 2300); continue; }
     if (r < .34) await ag.walkTo(nearPoint(ag), { ambient: true });
     else if (r < .62) { if (ambientCount() < 2) ag.mutter(esc(lineFor(ag)), 2300); }
     else if (r < .84 && performance.now() - lastChat > 8000 / SPEED) {
-      const mates = Object.values(A).filter(o => o !== ag && isFree(o));
+      const mates = Object.values(A).filter(o => o !== ag && o.id !== 'me' && isFree(o));
       if (mates.length) await chatWith(ag, pick(mates));
     } else ag.face(Math.random() < .5 ? 'left' : 'right');
   }

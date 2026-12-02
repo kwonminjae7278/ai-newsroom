@@ -8,31 +8,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clip = (s, n) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const nowT = () => new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-// ───────────── map geometry (normalized to the 2752×1536 map) ─────────────
-const P = (x, y) => [x / 1376, y / 768];
-const SPOTS = {
-  door: P(690, 752), hub: P(700, 480),
-  chiefDesk: P(760, 352), reporterHome: P(470, 470), board: P(178, 432),
-  pdDesk: P(1000, 350), artistDesk: P(1060, 614), video: P(1185, 668),
-  reviewChief: P(425, 585), reviewArtist: P(398, 694), nearReporter: P(530, 470), nearPd: P(930, 372), nearArtist: P(985, 640), nearChief: P(690, 372),
-  meetChief: P(662, 418), meetReporter: P(598, 446), boardWatch: P(402, 522), pdMeetR: P(760, 442), pdMeetP: P(822, 430), artistAtPd: P(905, 398),
-  corkWatchR: P(902, 472), corkWatchP: P(858, 505), reviewWatchR: P(505, 640), reviewWatchP: P(545, 572)
-};
-const Q = (x, y) => [x / 2752, y / 1536];
-const QUADS = {
-  board: [Q(328, 250), Q(788, 65), Q(798, 337), Q(350, 540)],
-  tv: [Q(2125, 102), Q(2372, 178), Q(2368, 340), Q(2115, 255)],
-  mon: [Q(2298, 757), Q(2518, 852), Q(2512, 1002), Q(2290, 905)],
-  cork: [Q(2022, 620), Q(2250, 718), Q(2240, 898), Q(2012, 805)]
-};
-const ZONES = [['국장실', 600, 128], ['취재부', 540, 560], ['편성부', 905, 250], ['제작부', 905, 568], ['모션 부스', 1268, 735], ['검수 테이블', 250, 742], ['입구', 690, 712]];
+
+// ───────────── map geometry: SVG isometric think-tank (1376×768) ─────────────
+const MW = 1376, MH = 768;
+const P = (x, y) => [x / MW, y / MH];
+const SPOTS = Object.fromEntries(Object.entries({"door": [690, 752], "hub": [700, 480], "leadDesk": [700, 330], "leadOut": [662, 418], "leadWatch": [760, 442], "researcherHome": [470, 470], "board": [178, 432], "boardWatch": [402, 522], "pdHome": [1000, 350], "pdOut": [930, 372], "artistHome": [1060, 614], "artistOut": [985, 640], "scrollSpot": [1185, 668], "meDesk": [880, 700], "meLeft": [800, 660], "meRight": [1170, 712], "meBack": [1000, 600], "stage": [230, 610], "booth": [600, 600]}).map(([k, [x, y]]) => [k, P(x, y)]));
+const QUADS = Object.fromEntries(Object.entries({"board": [[160, 122], [398, 28], [402, 180], [172, 285]], "lead": [[757, 2], [884, 14], [880, 118], [753, 68]], "mon": [[1062, 51], [1186, 89], [1184, 170], [1057, 127]], "scroll": [[1265, 425], [1320, 455], [1293, 660], [1240, 632]]}).map(([k, q]) => [k, q.map(([x, y]) => P(x, y))]));
+const ZONES = [["팀장실", 700, 150], ["연결 보드", 280, 52], ["리서치 데스크", 250, 512], ["PD 흐름실", 905, 250], ["작가 스튜디오", 1215, 478], ["애널리스트 데스크 · 나", 1000, 655], ["브리핑 무대", 250, 742]];
 
 const DEPTS = {
-  chief: { name: '국장', role: '오케스트레이터 · 최종 검수', hex: '#5B7FCB', cv: 'var(--chief)', walk: 'chief_walk', face: 'chief_front', home: 'chiefDesk', duty: '지시서를 쓰고 부서를 배정한다. 마지막에 원문과 대조해 승인한다.' },
-  reporter: { name: '취재부 기자', role: '테마·레마 분석 · 다음 기사 연동', hex: '#D98A3D', cv: 'var(--reporter)', walk: 'reporter_walk', face: 'reporter_front', home: 'reporterHome', duty: '기사를 테마와 레마로 나누고, 레마를 바통 삼아 다른 면의 다음 기사를 찾는다.' },
-  pd: { name: '편성부 PD', role: '매체 적합도 · 독자 선택 반영', hex: '#6FA67A', cv: 'var(--pd)', walk: 'pd_walk', face: 'pd_front', home: 'pdDesk', duty: '두 기사에 맞는 매체를 평가한다. 최종 선택은 독자가 한다.' },
-  artist: { name: '제작부 작가', role: '표현·서사 선택 · 이미지·모션 생성', hex: '#B07CC6', cv: 'var(--artist)', walk: 'artist_walk', face: 'artist_front', home: 'artistDesk', duty: '표현적·서사적 특성을 기사 근거로 고르고, 컷을 생성해 국장에게 가져간다.' },
-  reader: { name: '독자(나)', hex: '#E9C46A', cv: 'var(--human)' }
+  lead: { name: '팀장', role: '오케스트레이션 · 우선순위 · 사실 검수', hex: '#64748B', img: 'tt_lead_idle.webp', sprite: 'tt_lead', face: 'tt_lead_face.webp', home: 'leadDesk', view: '사실·관점', duty: '부서에 일을 나누고, 코멘트가 몰리면 오늘 먼저 고칠 순서를 정한다. 발행 전 사실과 의견이 섞이지 않았는지 검수한다.' },
+  researcher: { name: '리서처', role: '테마·레마 · 연결 제안 · 근거 카드', hex: '#3B82F6', img: 'tt_researcher_idle.webp', sprite: 'tt_researcher', face: 'tt_researcher_face.webp', home: 'researcherHome', view: '근거', duty: '관심 기사를 테마와 레마로 나누고, 레마로 이어지는 다른 면의 기사를 연결 제안으로 띄운다. 근거 카드(기사 1~2문장 + 출처 + 원문 링크)를 만든다.' },
+  pd: { name: 'PD', role: '흐름 점검 · 여백 코멘트', hex: '#EA580C', img: 'tt_pd_idle.webp', sprite: 'tt_pd', face: 'tt_pd_face.webp', home: 'pdHome', view: '흐름', duty: '번역된 웹툰을 위에서 아래로 내려 보며, 이어지지 않는 여백에 코멘트를 단다.' },
+  artist: { name: '작가', role: '실시간 번역 · 표현 코멘트', hex: '#8B5CF6', img: 'tt_artist_idle.webp', sprite: 'tt_artist', face: 'tt_artist_face.webp', home: 'artistHome', view: '표현', duty: '내 글을 고치지 않고 글자 그대로 웹툰으로 번역한다. 내용과 안 맞는 표현(효과선·말풍선)이 나오면 짚는다.' },
+  me: { name: '나 · 1인 애널리스트', role: '쓰고 · 고치고 · 발행을 승인한다', hex: '#E9C46A', img: 'tt_me_idle.webp', sprite: 'tt_me', face: 'tt_me_face.webp', home: 'meDesk', view: '내 관점', duty: '두 기사를 엮어 내 해설을 쓰고, 매체가 읽어 준 내 글을 보며 고친다. 발행 버튼은 내가 누른다.' }
 };
 
 // ───────────── stage, camera, layers ─────────────
@@ -50,7 +39,7 @@ function camera(spot, s = 1.35) {
   tx = Math.min(0, Math.max(1 - s, tx)); ty = Math.min(0, Math.max(1 - s, ty));
   cam.style.transform = `translate(${tx * 100}%, ${ty * 100}%) scale(${s})`;
 }
-for (const [t, x, y] of ZONES) { const z = el('div', 'zone', t); z.style.left = x / 13.76 + '%'; z.style.top = y / 7.68 + '%'; layer.append(z); }
+for (const [t, x, y] of ZONES) { const z = el('div', 'zone', t); z.style.left = x / MW * 100 + '%'; z.style.top = y / MH * 100 + '%'; layer.append(z); }
 
 // homography → CSS matrix3d
 function solve(A, b) {
@@ -74,23 +63,22 @@ function placeSurfaces() {
   const W = stage.clientWidth, H = stage.clientHeight;
   for (const s of Object.values(surfaces)) { const pts = QUADS[s.dataset.q].map(([x, y]) => [x * W, y * H]); s.style.transform = quadMatrix(+s.dataset.w, +s.dataset.h, pts); }
 }
-const boardS = makeSurface('board', 'board', 920, 600);
-const tvS = makeSurface('tv', 'screen tv', 520, 330);
-const monS = makeSurface('mon', 'screen mon', 460, 310);
-const corkS = makeSurface('cork', 'cork', 480, 380);
+const boardS = makeSurface('board', 'cboard', 700, 440);
+const leadS = makeSurface('lead', 'wboard', 540, 360);
+const monS = makeSurface('mon', 'screen pdmon', 640, 400);
+const scrollS = makeSurface('scroll', 'wscroll', 120, 410);
 new ResizeObserver(placeSurfaces).observe(stage);
 
-// ───────────── HUD close-ups (readable versions of board / screens) ─────────────
+// ───────────── HUD close-ups (readable versions of the wall surfaces) ─────────────
 function float(cls, css) { const f = el('div', 'float ' + (cls || '')); Object.assign(f.style, css); hud.append(f); return f; }
-const chalk = float('chalkclose', { right: '1.5%', top: '2.5%', width: '47cqw', background: '#2E4A3E', color: '#F2F1E6', border: '.9cqw solid #6B4426', borderRadius: '.6cqw', boxShadow: '0 18px 40px rgba(0,0,0,.5), inset 0 0 40px rgba(0,0,0,.35)', fontFamily: 'var(--f-chalk)', padding: '1.1cqw 1.5cqw 1.4cqw', maxWidth: 'none' });
-const tvClose = float('', { left: '1.5%', top: '2.5%', width: '34cqw', background: '#0F1622', color: '#DDE8FF', maxWidth: 'none' });
+const boardClose = float('corkclose', { right: '1.5%', top: '2.5%', width: '46cqw', maxWidth: 'none' });
+const leadClose = float('wbclose', { left: '1.5%', top: '2.5%', width: '38cqw', maxWidth: 'none' });
 const monClose = float('', { left: '1.5%', top: '3%', width: '36cqw', background: '#0F1622', color: '#DDE8FF', maxWidth: 'none' });
-const reviewClose = float('', { right: '1.5%', bottom: '3%', width: '44cqw', maxWidth: 'none' });
-const motionClose = float('motion', { left: '1.5%', bottom: '3%', background: '#151515', color: '#fff' });
 function show(f, on = true) { f.classList.toggle('show', on); }
 
 // ───────────── walkable floor (1376×768 px) ─────────────
 const OBST = [
+  [[505, 662], [872, 662], [872, 768], [505, 768]],   // 앞쪽 수납장
   [[200, 400], [560, 238], [632, 345], [268, 498]],               // 취재부 책상 두 개
   [[618, 70], [642, 70], [642, 352], [618, 352]],                 // 국장실 왼쪽 벽
   [[655, 170], [862, 140], [890, 230], [742, 300], [660, 272]],   // 국장 책상
@@ -138,7 +126,7 @@ class Agent {
     this.id = id; const d = DEPTS[id]; this.d = d;
     const e = this.el = el('div', 'agent'); e.style.setProperty('--c', d.hex);
     e.style.setProperty('--ph', (Math.random() * 2).toFixed(2) + 's');
-    e.innerHTML = `<div class="shadow"></div><div class="body"><div class="fig"><img alt="${esc(d.name)}" src="assets/${d.walk}.webp"></div></div>
+    e.innerHTML = `<div class="shadow"></div><div class="body"><div class="fig"><img class="idle" alt="${esc(d.name)}" src="assets/${d.img}"></div></div>
       <div class="tag"><span class="stat"></span><span class="name">${esc(d.name)}</span></div><div class="say"></div><div class="carry"></div>`;
     this.sayEl = $('.say', e); this.statEl = $('.stat', e); this.carryEl = $('.carry', e);
     this.mtok = 0; this.stok = 0; this.lastAct = 0; this.ambientSay = false; this.walking = false;
@@ -148,7 +136,7 @@ class Agent {
   }
   touch() { this.lastAct = performance.now(); }
   setPos(x, y) { this.x = x; this.y = y; Object.assign(this.el.style, { left: x * 100 + '%', top: y * 100 + '%', zIndex: Math.round(y * 1000) }); }
-  place(spot) { this.mtok++; this.walking = false; this.el.classList.remove('walking'); const [x, y] = spotOf(spot); this.setPos(x, y); }
+  place(spot) { this.mtok++; this.walking = false; clearInterval(this.anim); this.el.classList.remove('walking'); const [x, y] = spotOf(spot); this.setPos(x, y); }
   face(dir) { this.el.classList.toggle('left', dir === 'left'); }
   faceTo(o) { if (o && Math.abs(o.x - this.x) > 0.004) this.face(o.x < this.x ? 'left' : 'right'); }
   stop() { this.mtok++; }
@@ -156,13 +144,13 @@ class Agent {
   async walkTo(spot, opts = {}) {
     if (!opts.ambient) this.touch();
     const tok = ++this.mtok; const tgt = spotOf(spot);
-    const pts = [[this.x, this.y], ...route(toPx([this.x, this.y]), toPx(tgt)).map(([x, y]) => [x / 1376, y / 768])];
+    const pts = [[this.x, this.y], ...route(toPx([this.x, this.y]), toPx(tgt)).map(([x, y]) => [x / MW, y / MH])];
     pts[pts.length - 1] = tgt;
     const segs = []; let L = 0;
     for (let i = 1; i < pts.length; i++) { const l = Math.hypot((pts[i][0] - pts[i - 1][0]) * 1.79, pts[i][1] - pts[i - 1][1]); segs.push([pts[i - 1], pts[i], L, l]); L += l; }
     if (L < 0.004) { if (opts.face) this.face(opts.face); return true; }
     const prev = this.statEl.textContent; if (opts.status) this.status(opts.status, true); else if (!opts.ambient) this.status('이동 중', true);
-    this.el.classList.add('walking'); this.walking = true;
+    this.el.classList.add('walking'); this.walking = true; this.stepAnim();
     const pace = opts.pace || 1; const dur = Math.max(600, L * 3000 / pace) / SPEED, t0 = performance.now();
     const ok = await new Promise(res => {
       const step = t => {
@@ -178,6 +166,12 @@ class Agent {
     });
     if (tok === this.mtok) { this.el.classList.remove('walking'); this.walking = false; if (opts.face) this.face(opts.face); if (opts.after) this.status(opts.after); else if (!opts.ambient && !opts.status) this.status(prev); else if (opts.status) this.status(prev); }
     return ok;
+  }
+  stepAnim() {
+    const img = this.el.querySelector('.fig img'); const base = 'assets/' + this.d.sprite;
+    img.src = base + '_walk.webp'; img.className = 'walk';
+    clearInterval(this.anim);
+    this.anim = setInterval(() => { if (!this.walking) { clearInterval(this.anim); img.src = base + '_idle.webp'; img.className = 'idle'; } }, 120);
   }
   status(t, busy = false) { this.statEl.textContent = t; this.statEl.classList.toggle('busy', busy); this.task = t; }
   // speech: each bubble has a token, so an earlier timer never hides a later line
@@ -197,9 +191,11 @@ class Agent {
   hush() { this.stok++; this.sayEl.classList.remove('show'); }
   carry(node) { this.carryEl.innerHTML = ''; if (node) this.carryEl.append(node); }
 }
-const A = { chief: new Agent('chief'), reporter: new Agent('reporter'), pd: new Agent('pd'), artist: new Agent('artist') };
-A.chief.face('left'); A.reporter.face('left'); A.pd.face('left'); A.artist.face('right');
-function ctxChip(v, dept = 'chief') { const c = el('div', 'ctx-chip'); c.style.setProperty('--c', DEPTS[dept].hex); c.innerHTML = `<span>CTX</span><i></i><i></i><i></i><b>v${v}</b>`; return c; }
+['lead', 'researcher', 'pd', 'artist', 'me'].forEach(k => ['idle', 'walk'].forEach(f => { const i = new Image(); i.src = `assets/tt_${k}_${f}.webp`; }));
+const A = { lead: new Agent('lead'), researcher: new Agent('researcher'), pd: new Agent('pd'), artist: new Agent('artist'), me: new Agent('me') };
+A.lead.face('right'); A.researcher.face('left'); A.pd.face('left'); A.artist.face('left'); A.me.face('right');
+A.me.el.classList.add('me');
+function ctxChip(v, dept = 'lead') { const c = el('div', 'ctx-chip'); c.style.setProperty('--c', DEPTS[dept].hex); c.innerHTML = `<span>CTX</span><i></i><i></i><i></i><b>v${v}</b>`; return c; }
 function thumbsNode(urls) { const t = el('div', 'thumbs'); urls.slice(0, 3).forEach(u => { const d = el('div'); d.style.backgroundImage = `url(${u})`; t.append(d); }); return t; }
 async function handoff(from, to, node, line, reply) {
   from.faceTo(to); to.faceTo(from);
@@ -218,10 +214,10 @@ async function talk(lines) {
 // popover
 const pop = $('#pop');
 function openPop(ag) {
-  const d = ag.d; const r = ag.el.getBoundingClientRect(); const sr = stage.getBoundingClientRect();
-  pop.innerHTML = `<div class="ph"><img src="assets/${d.face}.webp" alt=""><div><b>${esc(d.name)}</b><div style="color:var(--ink-3);font-size:12px">${esc(d.role)}</div></div></div>
-   <div class="st"><b>지금:</b> ${esc(ag.task)}</div><div class="st"><b>맡은 일:</b> ${esc(d.duty)}</div>${ag.last ? `<div class="st"><b>최근 보고:</b> ${esc(clip(ag.last, 90))}</div>` : ''}
-   <div class="st"><b>들고 있는 것:</b> ${ag.carryEl.children.length ? esc(ag.carryEl.textContent.replace(/\s+/g, ' ').trim() || '생성 이미지') : '없음'}</div>`;
+  const d = ag.d; const r = ag.el.getBoundingClientRect();
+  pop.innerHTML = `<div class="ph"><img src="assets/${d.face}" alt="" class="avatar"><div><b>${esc(d.name)}</b><div style="color:var(--ink-3);font-size:12px">${esc(d.role)}</div></div></div>
+   <div class="st"><b>지금:</b> ${esc(ag.task)}</div><div class="st"><b>맡은 일:</b> ${esc(d.duty)}</div>${ag.last ? `<div class="st"><b>최근 말:</b> ${esc(clip(ag.last, 90))}</div>` : ''}
+   <div class="st"><b>코멘트 관점:</b> ${esc(d.view)}</div>`;
   pop.style.left = Math.min(window.innerWidth - 280, r.left + r.width / 2 - 130) + window.scrollX + 'px';
   pop.style.top = Math.max(8, r.top - 10 + window.scrollY) + 'px';
   pop.style.transform = 'translateY(-100%)'; pop.classList.add('show');
@@ -229,7 +225,7 @@ function openPop(ag) {
 document.addEventListener('click', () => pop.classList.remove('show'));
 
 // flying newspaper (the tapped article)
-async function flyPaper(title, from = 'door', to = 'chiefDesk') {
+async function flyPaper(title, from = 'door', to = 'leadOut') {
   const p = el('div', 'paper-fly'); p.innerHTML = `<b>${esc(clip(title, 26))}</b><i></i><i></i><i style="width:70%"></i>`;
   layer.append(p); const [x0, y0] = SPOTS[from], [x1, y1] = SPOTS[to]; const dur = 1400 / SPEED, t0 = performance.now();
   await new Promise(res => { const st = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); p.style.left = (x0 + (x1 - x0) * e) * 100 + '%'; p.style.top = (y0 + (y1 - y0) * e - Math.sin(k * Math.PI) * .18 - .1) * 100 + '%'; k < 1 ? requestAnimationFrame(st) : res(); }; requestAnimationFrame(st); });
@@ -238,8 +234,8 @@ async function flyPaper(title, from = 'door', to = 'chiefDesk') {
 
 // ───────────── context card model ─────────────
 const VER = [
-  { v: 0, dept: 'chief', t: '국장 · 지시서' }, { v: 1, dept: 'reporter', t: '취재부 · 테마/레마 → 다음 기사' }, { v: 2, dept: 'pd', t: '편성부 · 매체 선택' },
-  { v: 3, dept: 'artist', t: '제작부 · 표현/서사 · 컷 대본' }, { v: 4, dept: 'artist', t: '제작부 · 이미지·모션 생성' }, { v: 5, dept: 'chief', t: '국장 · 원문 대조 검수' }, { v: 6, dept: 'chief', t: '보도' }
+  { v: 0, dept: 'lead', t: '팀장 · 배정' }, { v: 1, dept: 'researcher', t: '리서처 · 테마/레마 → 연결 제안' }, { v: 2, dept: 'me', t: '나 · 막 쓴 초안' },
+  { v: 3, dept: 'artist', t: '작가 · 웹툰체 번역' }, { v: 4, dept: 'lead', t: '부서 코멘트 (팀장 정리)' }, { v: 5, dept: 'me', t: '나 · 퇴고' }, { v: 6, dept: 'lead', t: '브리핑 발행' }
 ];
 const CARD = { ver: -1, fields: [], holder: null };
 function cardReset() { CARD.ver = -1; CARD.fields = []; CARD.holder = null; renderCard(); }
@@ -250,7 +246,7 @@ function sizeOf(f) { return typeof f.value === 'string' ? f.value.length : f.val
 function renderCard() {
   const paper = $('#paper'); const stamp = $('#stamp');
   $('#cardTitle').textContent = CARD.ver < 0 ? '컨텍스트 카드' : `컨텍스트 카드 v${CARD.ver}`;
-  $('#cardSub').textContent = CARD.ver < 0 ? '기사를 넣으면 부서마다 컨텍스트가 쌓여요' : `필드 ${CARD.fields.length}개 · ${CARD.fields.reduce((a, f) => a + sizeOf(f), 0).toLocaleString()}자 · 사람 개입 ${CARD.fields.filter(f => f.hitl).length}회`;
+  $('#cardSub').textContent = CARD.ver < 0 ? '기사를 넣으면 부서마다 컨텍스트가 쌓여요' : `필드 ${CARD.fields.length}개 · ${CARD.fields.reduce((a, f) => a + sizeOf(f), 0).toLocaleString()}자 · 내가 쓴 것 ${CARD.fields.filter(f => f.hitl).length}개`;
   const h = $('#holder'); const hd = CARD.holder ? DEPTS[CARD.holder] : null; h.style.setProperty('--hc', hd ? hd.hex : '#777'); h.innerHTML = `<i></i>${hd ? esc(hd.name) + '가 들고 있음' : '보관함'}`;
   // version bars: cumulative chars
   const vb = $('#vbar'); vb.innerHTML = ''; let cum = 0; const tot = Math.max(1, CARD.fields.reduce((a, f) => a + sizeOf(f), 0));
@@ -265,7 +261,7 @@ function renderCard() {
       const r = el('div', 'fld' + (f.fresh ? ' new' : '')); f.fresh = false;
       const k = el('div', 'k', f.label); const val = el('div', 'val');
       if (typeof f.value === 'string') val.textContent = f.value; else if (f.value?.thumbs) { const th = el('div', 'th'); f.value.thumbs.forEach(u => { const d = el('div'); d.style.backgroundImage = `url(${u})`; th.append(d); }); if (f.value.text) val.append(document.createTextNode(f.value.text)); val.append(th); } else if (f.value?.text) val.textContent = f.value.text;
-      if (f.hitl) val.insertAdjacentHTML('beforeend', '<span class="hitl">사람이 선택</span>');
+      if (f.hitl) val.insertAdjacentHTML('beforeend', '<span class="hitl">내가 씀</span>');
       r.append(k, val); g.append(r);
     }
     paper.append(g);
@@ -283,9 +279,8 @@ function logit(dept, text, tool, quiet) {
 }
 
 // ───────────── steps / tabs / toast / speed ─────────────
-const STEPS = ['관심 기사 탭', '국장 지시', '레마로 다음 기사', '매체 선택', '매체 제작', '검수 · 보도'];
+const STEPS = ['관심 기사 탭', '팀장 배정', '연결 제안', '막 쓰기', '번역해 보기', '코멘트', '고치기 · 실시간', '브리핑 발행'];
 $('#steps').innerHTML = STEPS.map((s, i) => `<span class="step" data-i="${i}"><b>${i + 1}</b>${s}</span>`).join('');
-function stepLabel(i, t) { const s = document.querySelector(`.step[data-i="${i}"]`); if (s) s.lastChild.textContent = t; }
 function setStep(i) { STAGE = i; document.querySelectorAll('.step').forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('done', k < i); }); }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -293,18 +288,17 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 }));
 document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => { SPEED = +b.dataset.sp; document.querySelectorAll('.speed button').forEach(x => x.classList.toggle('on', x === b)); }));
 let toastT; function toast(msg, ms = 5000) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
-$('#team').innerHTML = ['chief', 'reporter', 'pd', 'artist'].map(k => { const d = DEPTS[k]; return `<div class="mate"><img src="assets/${d.face}.webp" alt=""><div><b style="color:${d.hex}">${d.name}</b><p>${esc(d.role)}</p><p>${esc(d.duty)}</p></div></div>`; }).join('') +
-  `<div class="mate"><div style="width:44px;height:44px;border-radius:50%;background:var(--human);display:grid;place-items:center;color:#2a1f0e;font-weight:800">나</div><div><b style="color:var(--human)">독자(사람)</b><p>관심 기사를 탭하고, 레마와 매체를 고르고, 검수에 의견을 남긴다.</p></div></div>`;
+$('#team').innerHTML = ['me', 'lead', 'researcher', 'pd', 'artist'].map(k => { const d = DEPTS[k]; return `<div class="mate"><img src="assets/${d.face}" alt="" class="avatar"><div><b style="color:${d.hex}">${d.name}</b><p>${esc(d.role)}</p><p>${esc(d.duty)}</p></div></div>`; }).join('');
 
 // ───────────── decision dock (human in the loop) ─────────────
 function decide({ title, text, choices = [], textarea, inputs = [], submit }) {
   return new Promise(res => {
     const box = $('#dockDecide'); $('#dockInput').hidden = true; box.hidden = false; box.innerHTML = '';
-    box.insertAdjacentHTML('beforeend', `<h3><span class="who">독자의 차례</span>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}`);
+    box.insertAdjacentHTML('beforeend', `<h3><span class="who">나의 차례</span>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}`);
     const done = v => { box.hidden = true; $('#dockInput').hidden = false; res(v); };
     if (choices.length) {
       const g = el('div', 'choices');
-      choices.forEach(c => { const b = el('button', 'choice'); b.type = 'button'; if (c.disabled) b.disabled = true; b.innerHTML = `${c.rec ? '<span class="rec">편성부 추천</span>' : ''}<b>${esc(c.label)}</b>${c.desc ? `<span>${esc(c.desc)}</span>` : ''}${c.small ? `<small>${esc(c.small)}</small>` : ''}`; b.addEventListener('click', () => done({ value: c.value })); g.append(b); });
+      choices.forEach(c => { const b = el('button', 'choice'); b.type = 'button'; if (c.disabled) b.disabled = true; b.innerHTML = `${c.rec ? '<span class="rec">추천</span>' : ''}<b>${esc(c.label)}</b>${c.desc ? `<span>${esc(c.desc)}</span>` : ''}${c.small ? `<small>${esc(c.small)}</small>` : ''}`; b.addEventListener('click', () => done({ value: c.value })); g.append(b); });
       box.append(g);
     }
     const vals = {};
