@@ -186,6 +186,10 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 .sketching{position:absolute;left:44px;top:12px;z-index:3;font-family:var(--f-hand);color:#BFD0FF;font-size:16px;animation:fadein .2s forwards,fadeout .3s 1.2s forwards}
 @keyframes fadeout{to{opacity:0}}
 .cut.drawn .sketching{display:none}
+.cut img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .7s ease}
+.cut.hasart img.art{opacity:1}
+.cut.hasart .sketching{display:none}
+.cut .artchip{position:absolute;right:28px;top:8px;z-index:3;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(13,18,34,.78);color:#BFD0FF;letter-spacing:-.01em}
 
 /* shorts */
 .reels{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
@@ -735,7 +739,53 @@ function makeCut(w){
   const done=()=>f.classList.add("drawn");setTimeout(done,1800);
   f.onclick=()=>select(+f.dataset.i,true);f.onkeydown=e=>{if(e.key==="Enter")select(+f.dataset.i,true)};
   f.onmouseenter=()=>hover(+f.dataset.i);f.onmouseleave=()=>hover(null);
+  artFor(f,w);
   return f;
+}
+/* ---------- 웹툰 컷 그림 (gpt-image) · 그림 레이어 ----------
+   말풍선은 지금처럼 HTML로 얹고, 그림에는 글자를 넣지 않는다.
+   문장과 연출이 같으면 다시 그리지 않는다(브라우저에 저장). 글을 멈추고 잠시 뒤에 새 컷만 그린다. */
+const ART_EP="https://thinktank-live.kwonminjae098.workers.dev/image";
+const ART_PRE={ // 시연용 기본 글 · 미리 그려 둔 컷
+  "세무사 수석이 AI로 부정행위를 했다고 자백했다.":"art/s1.webp",
+  "가장 허탈한 건 정직하게 준비한 수험생이다.":"art/s2.webp",
+  "정직한 사람이 손해 보는 시험이라면, 공정은 누구를 위한 걸까.":"art/s3.webp"
+};
+const ART_MAX=10, ART_IDLE=2500;
+const artMem=new Map(), artQ=[]; let artBusy=false;
+const artUsed={get(){try{return +sessionStorage.getItem("tt.art.n")||0}catch(e){return 0}},inc(){try{sessionStorage.setItem("tt.art.n",this.get()+1)}catch(e){}}};
+const artDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open("tt-art",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+  return{async get(k){try{const db=await open();return await new Promise(res=>{const q=db.transaction("a").objectStore("a").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}},
+         async set(k,v){try{const db=await open();db.transaction("a","readwrite").objectStore("a").put(v,k)}catch(e){}}}})();
+const artKey=w=>"a"+hash(w.s.t+"|"+w.sp.scene+w.sp.emotion+w.sp.shot+w.sp.view);
+function artChip(f,text){let c=f.querySelector(".artchip");if(!text){c&&c.remove();return}if(!c){c=document.createElement("span");c.className="artchip";f.append(c)}c.textContent=text}
+function artApply(f,src){let img=f.querySelector("img.art");if(!img){img=document.createElement("img");img.className="art";img.alt="";img.decoding="async";f.insertBefore(img,f.querySelector("svg").nextSibling)}img.onload=()=>f.classList.add("hasart");img.src=src;artChip(f,null)}
+async function artFor(f,w){
+  const pre=ART_PRE[w.s.t];if(pre){artApply(f,pre);return}
+  const k=artKey(w);f.dataset.art=k;
+  if(artMem.has(k)){artApply(f,artMem.get(k));return}
+  const saved=await artDB.get(k);if(saved){artMem.set(k,saved);artApply(f,saved);return}
+  setTimeout(()=>{if(f.isConnected&&f.dataset.art===k&&!f.classList.contains("hasart"))artEnqueue(f,w,k)},ART_IDLE);
+}
+function artEnqueue(f,w,k){
+  if(artUsed.get()>=ART_MAX){artChip(f,"스케치로 보여요 · 그림 한도");return}
+  if(artQ.some(j=>j.k===k))return;
+  artQ.push({f,w,k});artChip(f,"AI가 그리는 중…");artPump();
+}
+async function artPump(){
+  if(artBusy)return;const j=artQ.shift();if(!j)return;artBusy=true;
+  const live=()=>[...strip.querySelectorAll(".cut")].filter(n=>n.dataset.art===j.k);
+  if(!live().length){artBusy=false;artPump();return}
+  try{
+    artUsed.inc();
+    const sp=j.w.sp,r=await fetch(ART_EP,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sentence:j.w.s.t,scene:sp.scene,emotion:sp.emotion,shot:sp.shot,view:sp.view,quality:"medium"})});
+    const o=await r.json().catch(()=>({}));
+    if(!r.ok||!o.b64)throw new Error(o.error||r.status);
+    const url=`data:${o.mime||"image/png"};base64,${o.b64}`;
+    artMem.set(j.k,url);artDB.set(j.k,url);
+    live().forEach(n=>artApply(n,url));
+  }catch(e){live().forEach(n=>artChip(n,"그림 실패 · 스케치로 보여요"))}
+  artBusy=false;artPump();
 }
 function makeGap(g){
   const d=document.createElement("div");d.className="gapcut";
