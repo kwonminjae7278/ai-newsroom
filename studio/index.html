@@ -189,6 +189,17 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 .cut img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .7s ease}
 .cut.hasart img.art{opacity:1}
 .cut.hasart .sketching{display:none}
+.cut.loading svg,.cut.loading .sketching{visibility:hidden}
+.cut .artload{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 60%,#1b2747 0%,#0d1222 70%);overflow:hidden;transition:opacity .5s ease}
+.cut .artload::before{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(140,170,255,.10) 50%,transparent 60%);animation:alShine 2.2s linear infinite}
+@keyframes alShine{from{transform:translateX(-35%)}to{transform:translateX(35%)}}
+.cut .artload.out{opacity:0}
+.al-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:9%;width:min(62%,340px)}
+.al-pct{font-size:clamp(28px,9cqi,52px);font-weight:900;color:#fff;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.al-pct small{font-size:.45em;font-weight:800;color:#9DB6FF;margin-left:2px}
+.al-lab{font-size:clamp(11px,2.6cqi,14px);font-weight:700;color:#BFD0FF}
+.al-bar{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.al-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#6E8BFF,#B7C7FF);transition:width .25s linear}
 .cut .artchip{position:absolute;right:28px;top:8px;z-index:3;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(13,18,34,.78);color:#BFD0FF;letter-spacing:-.01em}
 
 /* shorts */
@@ -759,32 +770,43 @@ const artDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{co
          async set(k,v){try{const db=await open();db.transaction("a","readwrite").objectStore("a").put(v,k)}catch(e){}}}})();
 const artKey=w=>"a"+hash(w.s.t+"|"+w.sp.scene+w.sp.emotion+w.sp.shot+w.sp.view);
 function artChip(f,text){let c=f.querySelector(".artchip");if(!text){c&&c.remove();return}if(!c){c=document.createElement("span");c.className="artchip";f.append(c)}c.textContent=text}
-function artApply(f,src){let img=f.querySelector("img.art");if(!img){img=document.createElement("img");img.className="art";img.alt="";img.decoding="async";f.insertBefore(img,f.querySelector("svg").nextSibling)}img.onload=()=>f.classList.add("hasart");img.src=src;artChip(f,null)}
+const artStart=new Map(), ART_EST=45000; let artTick=null;
+function artPct(k){const t0=artStart.get(k);if(!t0)return 0;const t=Date.now()-t0;return Math.min(97,Math.round(100*(1-Math.exp(-t/(ART_EST/2.3)))))}
+function artLoad(f,on,label){let L=f.querySelector(".artload");
+  if(!on){f.classList.remove("loading");if(L){L.classList.add("out");setTimeout(()=>L.remove(),500)}return}
+  if(!L){L=document.createElement("div");L.className="artload";L.innerHTML='<div class="al-in"><div class="al-pct">0<small>%</small></div><div class="al-lab"></div><div class="al-bar"><i></i></div></div>';f.insertBefore(L,f.querySelector("svg").nextSibling)}
+  f.classList.add("loading");if(label)L.querySelector(".al-lab").textContent=label;artTickOn()}
+function artPaint(f,p){const L=f.querySelector(".artload");if(!L)return;L.querySelector(".al-pct").firstChild.nodeValue=String(p);L.querySelector(".al-bar i").style.width=p+"%"}
+function artTickOn(){if(artTick)return;artTick=setInterval(()=>{const ls=[...strip.querySelectorAll(".cut.loading")];if(!ls.length){clearInterval(artTick);artTick=null;return}
+  ls.forEach(f=>{const k=f.dataset.art,run=artStart.has(k);artPaint(f,artPct(k));const lab=f.querySelector(".al-lab");if(run&&lab.textContent!=="AI가 컷을 그리고 있어요")lab.textContent="AI가 컷을 그리고 있어요"})},200)}
+function artApply(f,src){let img=f.querySelector("img.art");if(!img){img=document.createElement("img");img.className="art";img.alt="";img.decoding="async";f.insertBefore(img,f.querySelector("svg").nextSibling)}img.onload=()=>{f.classList.add("hasart");artLoad(f,false)};img.src=src;artChip(f,null)}
 async function artFor(f,w){
   const pre=ART_PRE[w.s.t];if(pre){artApply(f,pre);return}
   const k=artKey(w);f.dataset.art=k;
   if(artMem.has(k)){artApply(f,artMem.get(k));return}
+  if(artUsed.get()<ART_MAX)artLoad(f,true,artStart.has(k)?"AI가 컷을 그리고 있어요":"곧 이 컷을 그려요");
   const saved=await artDB.get(k);if(saved){artMem.set(k,saved);artApply(f,saved);return}
   setTimeout(()=>{if(f.isConnected&&f.dataset.art===k&&!f.classList.contains("hasart"))artEnqueue(f,w,k)},ART_IDLE);
 }
 function artEnqueue(f,w,k){
-  if(artUsed.get()>=ART_MAX){artChip(f,"스케치로 보여요 · 그림 한도");return}
-  if(artQ.some(j=>j.k===k))return;
-  artQ.push({f,w,k});artChip(f,"AI가 그리는 중…");artPump();
+  if(artUsed.get()>=ART_MAX){artLoad(f,false);artChip(f,"스케치로 보여요 · 그림 한도");return}
+  if(artQ.some(j=>j.k===k)||artStart.has(k))return;
+  artQ.push({f,w,k});artLoad(f,true,"순서를 기다리는 중");artPump();
 }
 async function artPump(){
   if(artBusy)return;const j=artQ.shift();if(!j)return;artBusy=true;
   const live=()=>[...strip.querySelectorAll(".cut")].filter(n=>n.dataset.art===j.k);
   if(!live().length){artBusy=false;artPump();return}
   try{
-    artUsed.inc();
+    artUsed.inc();artStart.set(j.k,Date.now());
     const sp=j.w.sp,r=await fetch(ART_EP,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sentence:j.w.s.t,scene:sp.scene,emotion:sp.emotion,shot:sp.shot,view:sp.view,quality:"medium"})});
     const o=await r.json().catch(()=>({}));
     if(!r.ok||!o.b64)throw new Error(o.error||r.status);
     const url=`data:${o.mime||"image/png"};base64,${o.b64}`;
     artMem.set(j.k,url);artDB.set(j.k,url);
-    live().forEach(n=>artApply(n,url));
-  }catch(e){live().forEach(n=>artChip(n,"그림 실패 · 스케치로 보여요"))}
+    live().forEach(n=>{artPaint(n,100);const lab=n.querySelector(".al-lab");if(lab)lab.textContent="완성";setTimeout(()=>artApply(n,url),250)});
+  }catch(e){live().forEach(n=>{artLoad(n,false);artChip(n,"그림 실패 · 스케치로 보여요")})}
+  artStart.delete(j.k);
   artBusy=false;artPump();
 }
 function makeGap(g){
