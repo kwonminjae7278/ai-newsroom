@@ -213,6 +213,39 @@ button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px
 .reel .tag{position:absolute;right:8px;top:8px;background:var(--signal);color:#fff;font-size:10px;font-weight:900;padding:1px 7px;border-radius:999px}
 .reel .bar2{position:absolute;left:8px;right:8px;bottom:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
 .reel .bar2 i{display:block;height:100%;width:30%;background:#fff;border-radius:2px}
+.reel img.kb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;animation:kb 7s ease-in-out infinite alternate}
+.reel .t,.reel .cap,.reel .tag,.reel .bar2{z-index:2}
+.reel .artload{z-index:1}
+.reel.loading .al-pct{font-size:22px}.reel.loading .al-lab{font-size:10.5px;text-align:center}.reel.loading .al-in{width:80%;margin-top:-10%}
+@keyframes kb{from{transform:scale(1.06);object-position:25% 50%}to{transform:scale(1.18);object-position:75% 50%}}
+.sp{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr);gap:16px;align-items:center;margin-bottom:14px}
+.sp-stage{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#0d1222;box-shadow:0 10px 30px rgba(13,18,34,.25)}
+.sp-img,.sp-img>*{position:absolute;inset:0;width:100%;height:100%}
+.sp-img img{object-fit:cover;animation:kb 6s ease-in-out forwards}
+.sp-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%,transparent 55%,rgba(0,0,0,.55));z-index:1;pointer-events:none}
+.sp-bars{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:3px;z-index:3}
+.sp-bars span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.sp-bars i{display:block;height:100%;width:0;background:#fff}
+.sp-ai{position:absolute;top:18px;right:8px;z-index:3;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);border-radius:999px;padding:2px 7px}
+.sp-cap{position:absolute;left:8%;right:8%;bottom:16%;z-index:3;text-align:center;color:#fff;font-size:clamp(14px,4.2cqi,19px);font-weight:900;line-height:1.38;word-break:keep-all;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.sp-stage{container-type:inline-size}
+.sp-cap{font-size:clamp(13px,7.6cqi,19px)}
+.sp-cap em{font-style:normal;color:#FDE047}
+.sp.iscore .sp-stage{outline:3px solid var(--signal);outline-offset:-3px}
+.sp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:58px;height:58px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.sp-play::before{content:"";position:absolute;left:23px;top:18px;border-left:17px solid #111;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.sp.playing .sp-play{display:none}
+.sp-swipe{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(13,18,34,.62);color:#fff;text-align:center}
+.sp-swipe b{font-size:26px;font-weight:900;color:var(--signal)}
+.sp-swipe small{font-size:12px;font-weight:700;line-height:1.45}
+.sp-swipe .up{width:34px;height:34px;border-left:4px solid #fff;border-top:4px solid #fff;transform:rotate(45deg);margin-top:10px}
+.sp-swipe.go .up{animation:swipeUp .9s ease-out 2}
+@keyframes swipeUp{0%{transform:translateY(16px) rotate(45deg);opacity:0}40%{opacity:1}100%{transform:translateY(-14px) rotate(45deg);opacity:0}}
+.sp-side b{display:block;font-size:16px;margin-bottom:4px}
+.sp-side p{font-size:12.5px;line-height:1.55;color:var(--ink2);margin:0 0 10px}
+.sp-btns{display:flex;gap:8px}
+.sp-st{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--ink3)}
+@media (max-width:520px){.sp{grid-template-columns:1fr}.sp-stage{max-width:240px;margin:0 auto}}
 .timeline{display:flex;gap:4px}
 .timeline span{flex:1;height:10px;border-radius:5px;background:var(--line)}
 .timeline span.w{background:var(--accent)}
@@ -777,7 +810,7 @@ function artLoad(f,on,label){let L=f.querySelector(".artload");
   if(!L){L=document.createElement("div");L.className="artload";L.innerHTML='<div class="al-in"><div class="al-pct">0<small>%</small></div><div class="al-lab"></div><div class="al-bar"><i></i></div></div>';f.insertBefore(L,f.querySelector("svg").nextSibling)}
   f.classList.add("loading");if(label)L.querySelector(".al-lab").textContent=label;artTickOn()}
 function artPaint(f,p){const L=f.querySelector(".artload");if(!L)return;L.querySelector(".al-pct").firstChild.nodeValue=String(p);L.querySelector(".al-bar i").style.width=p+"%"}
-function artTickOn(){if(artTick)return;artTick=setInterval(()=>{const ls=[...strip.querySelectorAll(".cut.loading")];if(!ls.length){clearInterval(artTick);artTick=null;return}
+function artTickOn(){if(artTick)return;artTick=setInterval(()=>{const ls=[...document.querySelectorAll(".cut.loading,.reel.loading")];if(!ls.length){clearInterval(artTick);artTick=null;return}
   ls.forEach(f=>{const k=f.dataset.art,run=artStart.has(k);artPaint(f,artPct(k));const lab=f.querySelector(".al-lab");if(run&&lab.textContent!=="AI가 컷을 그리고 있어요")lab.textContent="AI가 컷을 그리고 있어요"})},200)}
 function artApply(f,src){let img=f.querySelector("img.art");if(!img){img=document.createElement("img");img.className="art";img.alt="";img.decoding="async";f.insertBefore(img,f.querySelector("svg").nextSibling)}img.onload=()=>{f.classList.add("hasart");artLoad(f,false)};img.src=src;artChip(f,null)}
 async function artFor(f,w){
@@ -785,11 +818,11 @@ async function artFor(f,w){
   const k=artKey(w);f.dataset.art=k;
   if(artMem.has(k)){artApply(f,artMem.get(k));return}
   if(artUsed.get()<ART_MAX)artLoad(f,true,artStart.has(k)?"AI가 컷을 그리고 있어요":"곧 이 컷을 그려요");
-  const saved=await artDB.get(k);if(saved){artMem.set(k,saved);artApply(f,saved);return}
+  const saved=await artDB.get(k);if(saved){artMem.set(k,saved);artApply(f,saved);shortsArt(k,saved);return}
   setTimeout(()=>{if(f.isConnected&&f.dataset.art===k&&!f.classList.contains("hasart"))artEnqueue(f,w,k)},ART_IDLE);
 }
 function artEnqueue(f,w,k){
-  if(artUsed.get()>=ART_MAX){artLoad(f,false);artChip(f,"스케치로 보여요 · 그림 한도");return}
+  if(artUsed.get()>=ART_MAX){artLoad(f,false);document.querySelectorAll(`#vShorts .reel[data-art="${k}"]`).forEach(d=>artLoad(d,false));artChip(f,"스케치로 보여요 · 그림 한도");return}
   if(artQ.some(j=>j.k===k)||artStart.has(k))return;
   artQ.push({f,w,k});artLoad(f,true,"순서를 기다리는 중");artPump();
 }
@@ -804,8 +837,9 @@ async function artPump(){
     if(!r.ok||!o.b64)throw new Error(o.error||r.status);
     const url=`data:${o.mime||"image/png"};base64,${o.b64}`;
     artMem.set(j.k,url);artDB.set(j.k,url);
+    shortsArt(j.k,url);
     live().forEach(n=>{artPaint(n,100);const lab=n.querySelector(".al-lab");if(lab)lab.textContent="완성";setTimeout(()=>artApply(n,url),250)});
-  }catch(e){live().forEach(n=>{artLoad(n,false);artChip(n,"그림 실패 · 스케치로 보여요")})}
+  }catch(e){live().forEach(n=>{artLoad(n,false);artChip(n,"그림 실패 · 스케치로 보여요")});document.querySelectorAll(`#vShorts .reel[data-art="${j.k}"]`).forEach(d=>artLoad(d,false))}
   artStart.delete(j.k);
   artBusy=false;artPump();
 }
@@ -819,17 +853,84 @@ function makeGap(g){
 }
 
 /* ---------- right: shorts ---------- */
+function capFill(cap,t){const k=t.search(/,\s|\s/);const half=t.length>16&&k>0?Math.max(k,Math.floor(t.length*.45)):t.length;
+  const sp1=t.lastIndexOf(" ",half)>4?t.lastIndexOf(" ",half):half;cap.textContent="";
+  cap.append(document.createTextNode(t.slice(0,sp1)+" "));const em=document.createElement("em");em.textContent=t.slice(sp1).trim();cap.append(em)}
+/* ---------- 숏츠체 · 웹툰 컷 그림 + AI 내레이션(gpt-4o-mini-tts) + 내 문장 자막 ----------
+   영상 생성 대신 웹툰과 같은 컷 그림을 세로 화면에서 움직이고(켄번스), AI 음성이 내 문장을 그대로 읽는다. */
+const TTS_EP="https://thinktank-live.kwonminjae098.workers.dev/tts";
+const TTS_PRE={
+  "세무사 수석이 AI로 부정행위를 했다고 자백했다.":"shorts/s1.mp3",
+  "가장 허탈한 건 정직하게 준비한 수험생이다.":"shorts/s2.mp3",
+  "정직한 사람이 손해 보는 시험이라면, 공정은 누구를 위한 걸까.":"shorts/s3.mp3"
+};
+const TTS_MAX=40;const ttsMem=new Map();
+const ttsUsed={get(){try{return +sessionStorage.getItem("tt.tts.n")||0}catch(e){return 0}},inc(){try{sessionStorage.setItem("tt.tts.n",this.get()+1)}catch(e){}}};
+async function ttsFor(t){
+  if(TTS_PRE[t])return TTS_PRE[t];
+  const k="t"+hash(t);if(ttsMem.has(k))return ttsMem.get(k);
+  const saved=await artDB.get(k);if(saved){ttsMem.set(k,saved);return saved}
+  if(ttsUsed.get()>=TTS_MAX)return null;
+  ttsUsed.inc();
+  const r=await fetch(TTS_EP,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});
+  if(!r.ok)return null;
+  const b=await r.blob();const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(b)});
+  if(url){ttsMem.set(k,url);artDB.set(k,url)}return url;
+}
+function artSrcNow(w){return ART_PRE[w.s.t]||artMem.get(artKey(w))||null}
+function reelArt(d,url){let im=d.querySelector("img.kb");if(!im){im=document.createElement("img");im.className="kb";im.alt="";d.insertBefore(im,d.querySelector("svg").nextSibling)}im.onload=()=>{d.classList.add("hasart");artLoad(d,false)};im.src=url}
+function shortsArt(k,url){document.querySelectorAll(`#vShorts .reel[data-art="${k}"]`).forEach(d=>reelArt(d,url))}
+let SP=null;
+function shortsStop(){if(SP){SP.stop=true;try{SP.audio&&SP.audio.pause()}catch(e){}if(SP.raf)cancelAnimationFrame(SP.raf);SP=null}}
+function spAudio(url,me,onTick){return new Promise(res=>{
+  const t0=performance.now();let dur=3;
+  const tick=()=>{if(me.stop)return res();const el=me.audio&&!me.audio.paused?me.audio.currentTime:(performance.now()-t0)/1000;onTick(Math.min(1,el/dur),el);me.raf=requestAnimationFrame(tick)};
+  if(!url){me.audio=null;tick();setTimeout(res,3000);return}
+  const a=new Audio(url);me.audio=a;a.onloadedmetadata=()=>{if(isFinite(a.duration))dur=Math.max(1.5,a.duration)};
+  a.onended=()=>{cancelAnimationFrame(me.raf);setTimeout(res,350)};a.onerror=()=>{setTimeout(res,3000)};
+  a.play().then(tick).catch(()=>{me.audio=null;tick();setTimeout(res,3000)});
+})}
+async function shortsPlay(R,pl){
+  shortsStop();const me={stop:false};SP=me;
+  const q=c=>pl.querySelector(c),img=q(".sp-img"),cap=q(".sp-cap"),sw=q(".sp-swipe"),st=q(".sp-st"),bars=[...pl.querySelectorAll(".sp-bars i")];
+  bars.forEach(b=>b.style.width="0");pl.classList.add("playing");sw.hidden=true;st.textContent="AI 음성 준비 중…";
+  const auds=R.S.map(s=>ttsFor(s.t).catch(()=>null));
+  let total=0,swiped=false;
+  for(let i=0;i<R.S.length;i++){
+    if(me.stop)return;
+    const s=R.S[i],w={s,sp:R.panels[i]},src=artSrcNow(w);
+    img.innerHTML=src?`<img class="kb" alt="">`:sceneSVG({...R.panels[i],shot:"close"},s.t+"r").replace("<svg ",'<svg preserveAspectRatio="xMidYMid slice" ');
+    if(src)img.querySelector("img").src=src;
+    capFill(cap,s.t);pl.classList.toggle("iscore",i===R.core);
+    const url=await auds[i];if(me.stop)return;
+    st.textContent=`${i+1} / ${R.S.length} 장면 재생 중`+(url?"":" · 음성 없이");
+    const base=total;
+    await spAudio(url,me,(p,el)=>{bars[i].style.width=(p*100)+"%";
+      if(!swiped&&R.core>0&&i<R.core&&base+el>=3){swiped=true;sw.hidden=false;sw.classList.remove("go");void sw.offsetWidth;sw.classList.add("go");setTimeout(()=>{sw.hidden=true},2200)}});
+    bars[i].style.width="100%";total+=me.audio&&isFinite(me.audio.duration)?me.audio.duration:3;
+  }
+  if(me.stop)return;pl.classList.remove("playing");st.textContent=R.core>0?`끝 · 핵심은 ${R.core+1}번 장면에서야 나왔어요`:"끝 · 첫 장면에 핵심이 보여요";SP=null;
+}
 function renderShorts(R){
+  shortsStop();
   const v=$("#vShorts");v.textContent="";
   if(!R.S.length){v.innerHTML=`<div class="empty-strip">글을 쓰면 3초 장면으로 나뉘어요.</div>`;return}
+  const pl=document.createElement("div");pl.className="sp";
+  pl.innerHTML=`<div class="sp-stage"><div class="sp-img"></div><div class="sp-bars">${R.S.map(()=>"<span><i></i></span>").join("")}</div><span class="sp-ai">AI 음성</span><div class="sp-cap"></div><div class="sp-swipe" hidden><span class="up"></span><b>넘김</b><small>첫 3초에 핵심이 없어서<br>시청자가 넘겼어요</small></div><button class="sp-play" type="button" aria-label="숏츠 재생"></button></div>
+  <div class="sp-side"><b>숏츠로 보기</b><p>문장 하나가 장면 하나가 되고, AI 음성이 내 문장을 그대로 읽어요. 첫 3초 안에 내 생각이 나오는지 직접 보세요.</p><div class="sp-btns"><button class="btn primary sp-go" type="button">재생</button><button class="btn sp-stop" type="button">멈춤</button></div><small class="sp-st">재생을 누르면 소리가 나요</small></div>`;
+  {const s0=R.S[0],w0={s:s0,sp:R.panels[0]},src=artSrcNow(w0),im=pl.querySelector(".sp-img");
+   im.innerHTML=src?`<img class="kb" alt="">`:sceneSVG({...R.panels[0],shot:"close"},s0.t+"r").replace("<svg ",'<svg preserveAspectRatio="xMidYMid slice" ');if(src)im.querySelector("img").src=src;capFill(pl.querySelector(".sp-cap"),s0.t)}
+  const go=()=>shortsPlay(analyze(ta.value),pl);
+  pl.querySelector(".sp-go").onclick=go;pl.querySelector(".sp-play").onclick=go;
+  pl.querySelector(".sp-stop").onclick=()=>{shortsStop();pl.classList.remove("playing");pl.querySelector(".sp-st").textContent="멈췄어요"};
+  v.append(pl);
   const reels=document.createElement("div");reels.className="reels";
-  R.S.forEach((s,i)=>{const sp={...R.panels[i],shot:"close"};const d=document.createElement("div");d.className="reel"+(i===R.core&&R.core!==0?" core":"");d.tabIndex=0;
+  R.S.forEach((s,i)=>{const sp={...R.panels[i],shot:"close"};const w={s,sp:R.panels[i]};const d=document.createElement("div");d.className="reel"+(i===R.core&&R.core!==0?" core":"");d.tabIndex=0;
     d.innerHTML=sceneSVG(sp,s.t+"r").replace("<svg ",'<svg preserveAspectRatio="xMidYMid slice" ')+`<span class="t">0:${String(i*3).padStart(2,"0")}</span><div class="cap"></div><div class="bar2"><i></i></div>`;
-    d.classList.add("drawn");
-    const cap=d.querySelector(".cap"),t=s.t,k=t.search(/,\s|\s/);const half=t.length>16&&k>0?Math.max(k,Math.floor(t.length*.45)):t.length;
-    const sp1=t.lastIndexOf(" ",half)>4?t.lastIndexOf(" ",half):half;
-    cap.append(document.createTextNode(t.slice(0,sp1)+" "));const em=document.createElement("em");em.textContent=t.slice(sp1).trim();cap.append(em);
+    d.classList.add("drawn");d.dataset.art=artKey(w);
+    capFill(d.querySelector(".cap"),s.t);
     if(i===R.core&&R.core!==0){const tg=document.createElement("span");tg.className="tag";tg.textContent="핵심";d.append(tg)}
+    const src=artSrcNow(w);if(src)reelArt(d,src);else if(artUsed.get()<ART_MAX){artLoad(d,true,"웹툰 컷을 그리는 중")}
     d.onclick=()=>select(i,true);reels.append(d)});
   v.append(reels);
   const tl=document.createElement("div");tl.className="timeline";
