@@ -529,7 +529,7 @@ function analyzeLocal(S){
   const rebuttals=[];
   S.forEach((s,i)=>{const m=s.t.match(CLAIM);if(!m)return;
     const ev=[i-1,i,i+1].some(j=>S[j]&&EVID.test(S[j].t));
-    if(!ev)rebuttals.push({i,word:m[0],question:`정말 ‘${m[0]}’라고 말할 수 있는 근거가 있나요?`})});
+    if(!ev)rebuttals.push({i,word:m[0],question:`정말 ‘${m[0]}’${((m[0].charCodeAt(m[0].length-1)-0xAC00)%28)>0?"이라고":"라고"} 말할 수 있는 근거가 있나요?`})});
   return {panels,gaps,core,rebuttals,comment:null};
 }
 
@@ -957,7 +957,7 @@ function renderPodcast(R){
   R.S.forEach((s,i)=>{
     const d=document.createElement("div");d.className="line"+(st.hover===i?" hi":"");
     d.innerHTML=`<img alt="" src="${FACES.pd}"><div class="bb"><small>진행자 · ${i+1}</small><span></span></div>`;d.querySelector("span").textContent=s.t;d.onclick=()=>select(i,true);L.append(d);
-    if(reb.has(i)){const g=document.createElement("div");g.className="line guest";g.innerHTML=`<span class="ava">게</span><div class="bb"><small>게스트의 반문 · 근거가 비어 있는 곳 · ${i+1}번 문장</small><span></span></div>`;g.querySelector("span").textContent=reb.get(i).question;g.onclick=()=>select(i,true);L.append(g)}
+    if(reb.has(i)){const g=document.createElement("div");g.className="line guest";g.innerHTML=`<span class="ava">게</span><div class="bb"><small>게스트의 반문 · 근거가 비어 있는 곳 · ${i+1}번 문장</small><span></span></div>`;g.querySelector(".bb span").textContent=reb.get(i).question;g.onclick=()=>select(i,true);L.append(g)}
   });
   if(!R.S.length){L.innerHTML=`<div class="empty-strip">글을 쓰면 진행자가 내 문장을 읽어요.</div>`}
   v.append(L);
