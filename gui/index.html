@@ -437,7 +437,20 @@ const FACES={"artist": "data:image/webp;base64,UklGRqwGAABXRUJQVlA4IKAGAAAwHgCdA
 const TEAM=[["lead","팀장","Lead","#6B7280"],["researcher","리서처","Researcher","#3D7BF7"],["pd","PD","Producer","#E8833A"],["artist","작가","Writer","#8B5CF6"]];
 const ART_EP="https://thinktank-live.kwonminjae098.workers.dev/image";
 const ICON={play:'<path d="M8 5.5v13l10-6.5z"/>',home:'<path d="M3.5 10.5 12 3.5l8.5 7V19.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c.8-3.4 3.3-5.3 6.2-5.3s5.4 1.9 6.2 5.3"/><circle cx="17" cy="9.5" r="2.5"/><path d="M17.6 14.8c2 .4 3.3 2 3.7 4.4"/>',gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/>',back:'<path d="M15 5l-7 7 7 7"/>',open:'<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',right:'<path d="M5 12h14M13 6l6 6-6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',spark:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/>',heart:'<path d="M12 19.5s-7.5-4.4-7.5-9.6A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5c0 5.2-7.5 9.6-7.5 9.6z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',doc:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 16h6"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',cr:'<path d="M9.5 6l6 6-6 6"/>',cl:'<path d="M14.5 6l-6 6 6 6"/>',lock:'<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',tree:'<circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="5.5" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="19" cy="18.5" r="2.2"/><path d="M7.2 12h9.6M7 11c5-5 5-5.5 9.8-5.5M7 13c5 5 5 5.5 9.8 5.5"/>'};
-const ic=(n,c="currentColor",sz=20,fill="none")=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+Object.assign(ICON,{
+home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+pen:'<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+user:'<path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/>',
+bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+spark:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
+back:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',cl:'<path d="m15 18-6-6 6-6"/>',
+doc:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+open:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+right:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'});
+const ic=(n,c="currentColor",sz=20,fill="none")=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800)};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -451,7 +464,7 @@ const NEWS=[{src:"서울신문 · 사회",t:"“AI로 부정행위 했다” 세
 const NEXT=[["금융","취업 학원비 5년 새 20% 올라","준비하는 데 드는 돈","#E3EDFF","#3D7BF7"],["정치·행정","국가자격시험 부정행위 대책","시험은 공정한가","#EEE9FF","#7C6CF2"],["IT·교육","시험장 AI 커닝 막는 기술","다시 안 일어나려면","#DDF5F1","#0E9F8E"]];
 
 /* ── 왼쪽 메뉴 ── */
-function rail(){const sel=S.view==="home"?0:S.view==="community"?2:1;$("#rail").innerHTML=[["home","홈"],["pen","글쓰기"],["users","커뮤니티"],["gear","설정"]].map(([n,l],i)=>`<button data-i="${i}" class="${i===sel?"on":""}">${ic(n,"currentColor",30)}<span>${l}</span></button>`).join("");
+function rail(){const sel=S.view==="home"?0:S.view==="community"?2:1;$("#rail").innerHTML=[["home","홈"],["pen","글쓰기"],["users","커뮤니티"],["user","마이페이지"]].map(([n,l],i)=>`<button data-i="${i}" class="${i===sel?"on":""}">${ic(n,"currentColor",30)}<span>${l}</span></button>`).join("");
   $("#rail").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0)go("home");else if(i===1)go(S.view==="home"||S.view==="community"?"write":S.view);else if(i===2)go("community");else if(i===3)openOnb(1);else toast("UT에서는 홈 · 글쓰기 화면만 보여 드려요")})}
 
 function go(v){S.view=v;closeSheet();rail();({home:home,write:write,webtoon:webtoon,community:community})[v]();$("#L").scrollTop=0;$("#R").scrollTop=0}
@@ -488,7 +501,7 @@ function podView(S2,G){const L=podScript(S2,G),cur=Math.min(S.pIdx||0,L.length-1
   <div class="pctl"><span>1.0x</span><button id="pb" class="sk">−15</button><button class="play" id="pp">${S.pPlay?'<i></i><i></i>':ic("play","#fff",28,"#fff")}</button><button id="pf" class="sk">+15</button><span>${ic("tree","#555",22)}</span></div>
   <h4 class="sct">대본 <small>진행자의 말이 내 문장과 이어져요</small></h4>
   ${L.map((l,i)=>`<div class="ln ${l.who} ${i===cur?"on":""} ${l.stop?"stop":""}"><span class="av" style="background:${l.who==="A"?"#7C6CF2":"#5A8EFF"}">${l.who}</span><div><b>${name[l.who]}</b>${l.stop?'<em class="st">독자가 멈추는 곳</em>':`<em>내 문장 ${l.n}</em>`}<p>${esc(l.t)}</p></div></div>`).join("")}
-  <button class="ask">${ic("users","#fff",20)}<b>진행자에게 말로 물어보기</b><small>실시간 음성</small></button></div>`}
+  <button class="ask">${ic("mic","#fff",20)}<b>진행자에게 말로 물어보기</b><small>실시간 음성</small></button></div>`}
 let podT=null;
 function bindPod(S2){const L=podScript(S2,gapsOf(S2));const step=d=>{S.pIdx=Math.max(0,Math.min(L.length-1,(S.pIdx||0)+d));paintFeed()};
   $("#pb").onclick=()=>step(-1);$("#pf").onclick=()=>step(1);
@@ -695,7 +708,7 @@ function kwList(p){const c=coOf(p.cos[0]),j=JOBKW[p.job]||JOBKW._;
 const myKW=()=>{const p=prof();return kwList(p).filter(k=>!p.off.includes(k.t))};
 function profChip(){const p=prof(),b=$("#prof");b.innerHTML=`${esc(p.job)} · ${esc(coName())}${p.cos.length>1?` 외 ${p.cos.length-1}곳`:""} ${ic("cr","#3B6FE0",14)}`;b.onclick=()=>openOnb(1)}
 function kwCard(el,sm){if(!el)return;const K=myKW(),inK=K.filter(k=>k.k.test(S.text));
-  el.innerHTML=`<div class="hd"><span>${esc(jo(coName(),"이","가"))} 찾는 키워드</span><small>내 글에 ${inK.length} / ${K.length}</small></div><div class="chips">${K.map(k=>`<button class="kc ${k.k.test(S.text)?"in":""}" data-kq="${esc(k.q)}">${esc(k.t)}</button>`).join("")}</div>`;
+  el.innerHTML=`<div class="hd"><span>${esc(coName())} 인재상</span><small>내 글에 ${inK.length} / ${K.length}</small></div><div class="chips">${K.map(k=>`<button class="kc ${k.k.test(S.text)?"in":""}" data-kq="${esc(k.q)}">${esc(k.t)}</button>`).join("")}</div>`;
   el.querySelectorAll("[data-kq]").forEach(b=>b.onclick=()=>{const h=$("#qh");if(h){h.textContent=b.dataset.kq;h.style.display="block"}else toast(b.dataset.kq)})}
 
 let O=null;
@@ -818,7 +831,7 @@ function webtoon(){
   $("#topR").querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;webtoon()});
   if(S.first===null)S.first={n:split(S.text).length,g:gapsOf(split(S.text)).length};
   const L=$("#L");L.classList.remove("white");
-  L.innerHTML=`<div class="mhero"><small>자소서 · 사회 이슈 문항</small><h3>내 글</h3><p id="hm"></p><span style="position:absolute;right:16px;top:50px">${ic("pencil","#fff",24)}</span></div>
+  L.innerHTML=`<div class="mhero"><small>자소서 · 사회 이슈 문항</small><h3>내 글</h3><p id="hm"></p></div>
   <div class="btns"><button id="bA">읽은 기사</button><button id="bB">+ 다른 기사</button><button id="bM" class="mmb">${ic("spark","#4C5BD9",16)}마인드맵</button></div>
   <div class="card editor"><textarea id="ta" spellcheck="false" placeholder="여기에 써 보세요"></textarea><div class="cnt"><span id="cnt"></span><span>AI는 문장을 고치지 않아요</span></div></div>
   <div class="kwc sm" id="kw1"></div>
