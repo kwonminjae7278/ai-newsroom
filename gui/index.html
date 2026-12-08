@@ -462,7 +462,35 @@ h3+.meta+.hrow,h3+.meta+.wgrid,h3+.meta+.chips{margin-top:16px}
 .tt{position:absolute;z-index:14;display:none;background:#14141B;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;transition:all .45s cubic-bezier(.2,.8,.2,1)}
 .tt.open{display:block}
 .tt.mini{right:24px;bottom:24px;width:400px;border-radius:20px}
-.tt.full{left:0;right:0;top:40px;bottom:0;border-radius:0 0 34px 34px}
+.tt.full{left:116px;right:20px;top:176px;bottom:auto;width:auto;border-radius:16px;background:#0E0E14;box-shadow:0 4px 18px rgba(20,30,60,.10);transition:none}
+.tt.full .ttbar,.tt.full .ttfoot{display:none}
+.tt.full .ttv{margin:0;border-radius:16px}
+.ttlive{position:absolute;left:12px;top:12px;z-index:2;display:none;height:30px;padding:0 13px;border-radius:15px;background:rgba(20,20,27,.86);color:#fff;font-size:13px;font-weight:700;align-items:center;gap:7px}
+.ttlive i{width:7px;height:7px;border-radius:50%;background:#FF5A5A;animation:blink 1.2s infinite}
+.tt.full .ttlive{display:inline-flex}
+/* 싱크탱크 전체 보기 (작게 보기는 그대로) */
+.tkf{position:absolute;left:0;right:0;top:40px;bottom:0;z-index:13;display:none}
+.tkf.open{display:block;animation:tkin .35s ease-out}
+@keyframes tkin{from{opacity:0}to{opacity:1}}
+.tkh{position:absolute;left:0;right:0;top:0;height:116px;background:linear-gradient(180deg,#C7DAFF 0,#DCE7FF 70px,#F3F0FF 140px,#fff 175px,#fff 100%);background-size:100% 1056px;background-position:0 -40px;border-bottom:1px solid rgba(0,0,0,.06)}
+.tkh h3{position:absolute;left:30px;top:20px;font-size:25px;font-weight:700;letter-spacing:-.3px}
+.tkst{position:absolute;left:116px;bottom:14px;display:flex;gap:8px}
+.tkst span{height:32px;padding:0 14px;border-radius:16px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;background:#F1F2F5;color:#9AA0A8}
+.tkst span.done{background:#E6EEFF;color:#3B6FE0}
+.tkst span.on{background:#3D7BF7;color:#fff}
+.tkb{position:absolute;left:96px;right:0;top:116px;bottom:0;padding:20px;overflow:auto;background:var(--pane);scrollbar-width:none}
+.tkl{font-size:16px;font-weight:700;margin:20px 0 10px}
+.tkm{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tkm>div{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:16px;background:#fff;border:1.5px solid transparent;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.tkm>div.on{background:#EEF3FF;border-color:#9DBBF8}
+.tkm img{width:40px;height:40px;border-radius:50%;border:2px solid;object-fit:cover;background:#fff;flex:none}
+.tkm b{display:block;font-size:15px}.tkm small{font-size:12.5px;color:var(--sub)}.tkm .on small{color:#3B6FE0;font-weight:600}
+.tkc{margin-top:16px;padding:16px 18px;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.tkc .hd{display:flex;justify-content:space-between;align-items:baseline}.tkc .hd b{font-size:16px}.tkc .hd small{font-size:12.5px;color:var(--sub)}
+.tkc .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.tkc .bars span{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}.tkc .bars i{display:block;height:8px;border-radius:4px;background:#E3E6EC;margin-bottom:8px}
+.tkc .bars .on{color:#3B6FE0}.tkc .bars .on i{background:#3D7BF7}
+#tkBack{margin-top:16px;height:52px}
 .ttbar{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff}
 .ttbar b{font-size:16px}.ttbar .sp{flex:1}.ttbar .icobtn{color:#fff;font-size:22px;width:34px;height:34px}
 .ttbar .pillbtn{height:32px;font-size:13px;background:#2A2A36;border-color:#3A3A48;color:#fff}
@@ -528,7 +556,8 @@ h3+.meta+.hrow,h3+.meta+.wgrid,h3+.meta+.chips{margin-top:16px}
   </div>
   <div class="sheet" id="sheet"></div>
   <div class="mm" id="mm"><div class="mmc" id="mmc"></div></div>
-  <div class="tt" id="tt"><div class="ttbar"><button class="icobtn" id="ttBk">‹</button><b>내 싱크탱크</b><span class="live"><i></i>LIVE</span><span class="sp"></span><button class="pillbtn" id="ttFull">전체 화면 ↗</button><button class="icobtn" id="ttX">✕</button></div><div class="ttv"><iframe id="ttf" title="내 싱크탱크" loading="lazy"></iframe></div><div class="ttfoot"><span><i style="background:#6B7280"></i>팀장 · 배정 · 검수</span><span><i style="background:#3D7BF7"></i>리서처 · 레마로 기사 잇기</span><span><i style="background:#E8833A"></i>PD · 매체 고르기</span><span><i style="background:#8B5CF6"></i>작가 · 장면으로 옮기기</span></div></div>
+  <div class="tt" id="tt"><div class="ttbar"><button class="icobtn" id="ttBk">‹</button><b>내 싱크탱크</b><span class="live"><i></i>LIVE</span><span class="sp"></span><button class="pillbtn" id="ttFull">전체 화면 ↗</button><button class="icobtn" id="ttX">✕</button></div><div class="ttv"><span class="ttlive"><i></i>부서원 4명이 일하는 중</span><iframe id="ttf" title="내 싱크탱크" loading="lazy"></iframe></div><div class="ttfoot"><span><i style="background:#6B7280"></i>팀장 · 배정 · 검수</span><span><i style="background:#3D7BF7"></i>리서처 · 레마로 기사 잇기</span><span><i style="background:#E8833A"></i>PD · 매체 고르기</span><span><i style="background:#8B5CF6"></i>작가 · 장면으로 옮기기</span></div></div>
+  <div class="tkf" id="tkf"></div>
   <div class="onb" id="onb"></div>
   <button class="arrive" id="arrive"></button>
 </div></div></div>
@@ -574,7 +603,7 @@ const NEXT=[["금융","취업 학원비 5년 새 20% 올라","준비하는 데 �
 function rail(){const sel=S.view==="home"?0:S.view==="community"?2:1;$("#rail").innerHTML=[["home","홈"],["pen","글쓰기"],["users","커뮤니티"],["user","마이페이지"]].map(([n,l],i)=>`<button data-i="${i}" class="${i===sel?"on":""}">${ic(n,"currentColor",30)}<span>${l}</span></button>`).join("");
   $("#rail").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0)go("home");else if(i===1)go(S.view==="home"||S.view==="community"?"write":S.view);else if(i===2)go("community");else if(i===3)openOnb(1);else toast("UT에서는 홈 · 글쓰기 화면만 보여 드려요")})}
 
-function go(v){clearTimeout(S.shT);S.view=v;closeSheet();rail();({home:home,write:write,webtoon:webtoon,community:community})[v]();$("#L").scrollTop=0;$("#R").scrollTop=0}
+function go(v){clearTimeout(S.shT);if($("#tkf").classList.contains("open"))tankClose();S.view=v;closeSheet();rail();({home:home,write:write,webtoon:webtoon,community:community})[v]();$("#L").scrollTop=0;$("#R").scrollTop=0}
 
 
 
@@ -654,11 +683,22 @@ function startOrbit(c){const host=$("#orb");if(!host)return;ORB&&ORB.stop();
 
 /* ── 싱크탱크 펼쳐 보기 ── */
 function tank(mode){const t=$("#tt"),f=$("#ttf");if(!f.src){f.src="../index.html?embed=1";f.onload=()=>{try{const d=f.contentDocument;setTimeout(()=>{const b=d.querySelector("#demo");b&&b.click()},700)}catch(e){}}}
-  t.className="tt open "+mode;fitTank();
-  $("#ttFull").onclick=()=>tank("full");$("#ttBk").onclick=()=>tank("mini");$("#ttX").onclick=()=>{t.className="tt"};
+  t.className="tt open "+mode;tkFull(mode==="full");fitTank();setTimeout(fitTank,480);
+  $("#ttFull").onclick=()=>tank("full");$("#ttBk").onclick=()=>tank("mini");$("#ttX").onclick=tankClose;
   $("#ttFull").style.display=mode==="full"?"none":"";$("#ttBk").style.display=mode==="full"?"":"none";
   if(mode==="mini")toast("지금 일하는 싱크탱크를 작은 창으로 열었어요")}
-function fitTank(){const t=$("#tt"),v=t.querySelector(".ttv"),f=$("#ttf");requestAnimationFrame(()=>{const w=v.clientWidth;f.style.transform=`scale(${w/1280})`;v.style.height=(800*w/1280)+"px"})}
+function tankClose(){$("#tt").className="tt";tkFull(false)}
+function tkClean(on){try{const d=$("#ttf").contentDocument;if(!d||!d.documentElement)return;if(!d.getElementById("tkcs")){const st=d.createElement("style");st.id="tkcs";st.textContent=".tkclean .float{display:none!important}";d.head.appendChild(st)}d.documentElement.classList.toggle("tkclean",on)}catch(e){}}
+function tkFull(on){const k=$("#tkf");tkClean(on);if(!on){k.classList.remove("open");return}
+  const st=["기사","지시","레마","매체","제작","검수"],ms=["배정 끝","연결 제안 중","대기","대기"],cv=["배정","연결","초안","번역","코멘트","퇴고","발행"];
+  k.innerHTML=`<div class="tkh"><h3>내 싱크탱크</h3><span class="bell">${ic("bell","#191919",30)}</span><div class="tkst">${st.map((x,i)=>`<span class="${i<3?"done":i===3?"on":""}">${i+1} ${x}</span>`).join("")}</div></div>
+  <div class="tkb"><div id="tkSp"></div><h5 class="tkl">부서원</h5><div class="tkm">${TEAM.map((m,i)=>`<div class="${i===1?"on":""}"><img src="${FACES[m[0]]}" alt="" style="border-color:${m[3]}"><span><b>${m[1]}</b><small>${ms[i]}</small></span></div>`).join("")}</div>
+  <div class="tkc"><div class="hd"><b>컨텍스트 카드 v1</b><small>필드 6개 · 내가 쓴 것 0개</small></div><div class="bars">${cv.map((x,i)=>`<span class="${i<2?"on":""}"><i></i>v${i} ${x}</span>`).join("")}</div></div>
+  <button class="cta ghost" id="tkBack">${ic("back","#191919",18)} 기사로 돌아가기</button></div>`;
+  k.classList.add("open");$("#tkBack").onclick=tankClose}
+function fitTank(){const t=$("#tt"),v=t.querySelector(".ttv"),f=$("#ttf");requestAnimationFrame(()=>{const w=v.clientWidth;
+  if(t.classList.contains("full")){const k=w/820,h=Math.round(458*k);f.style.transform=`translate(${-24*k}px,${-83*k}px) scale(${k})`;v.style.height=h+"px";const sp=$("#tkSp");if(sp)sp.style.height=h+"px"}
+  else{f.style.transform=`scale(${w/1280})`;v.style.height=(800*w/1280)+"px"}})}
 
 /* ── 커뮤니티 ── */
 const TANKS=[{id:"ym",av:"용",c:"#3D7BF7",n:"용민 신문",f:"1.2만",w:38,tags:["#사회","#현장","#제도"],ai:["#사회·교육 이슈","#현장 인터뷰","#제도의 빈틈"],sum:"현장 목소리로 제도의 빈틈을 짚는 보도가 많아요",rec:true},
