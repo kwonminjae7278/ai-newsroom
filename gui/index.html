@@ -454,6 +454,27 @@ h3+.meta{margin-top:4px}
 .wave .ph{position:absolute;top:2px;bottom:2px;width:2px;border-radius:1px;background:#191919;transform:translateX(-1px);transition:left .4s cubic-bezier(.2,.8,.2,1)}
 .ln{transition:background .3s,border-color .3s,transform .3s}.ln.on{transform:translateX(4px)}
 .pctl .play{transition:transform .15s}.pctl .play:active{transform:scale(.94)}
+
+/* 정렬 · 여백 기본 규칙 */
+.hrow{margin:16px -20px 0!important;padding:4px 20px 14px!important;scroll-padding-inline:20px}
+h3+.meta+.hrow,h3+.meta+.wgrid,h3+.meta+.chips{margin-top:16px}
+/* 싱크탱크 펼쳐 보기 */
+.tt{position:absolute;z-index:14;display:none;background:#14141B;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.tt.open{display:block}
+.tt.mini{right:24px;bottom:24px;width:400px;border-radius:20px}
+.tt.full{left:0;right:0;top:40px;bottom:0;border-radius:0 0 34px 34px}
+.ttbar{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff}
+.ttbar b{font-size:16px}.ttbar .sp{flex:1}.ttbar .icobtn{color:#fff;font-size:22px;width:34px;height:34px}
+.ttbar .pillbtn{height:32px;font-size:13px;background:#2A2A36;border-color:#3A3A48;color:#fff}
+.live{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;background:rgba(240,70,70,.15);color:#FF7A7A;font-size:11.5px;font-weight:800;letter-spacing:.5px}
+.live i{width:7px;height:7px;border-radius:50%;background:#FF5A5A;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+.ttv{position:relative;overflow:hidden;margin:0 12px;border-radius:14px;background:#0E0E14}
+.ttv iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none}
+.tt.full .ttv iframe{pointer-events:auto}
+.ttfoot{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 16px 16px;color:#C9CBD6;font-size:12.5px;font-weight:600}
+.ttfoot i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tt.mini .ttfoot{display:none}
 </style>
 </head>
 <body>
@@ -470,6 +491,7 @@ h3+.meta{margin-top:4px}
   </div>
   <div class="sheet" id="sheet"></div>
   <div class="mm" id="mm"><div class="mmc" id="mmc"></div></div>
+  <div class="tt" id="tt"><div class="ttbar"><button class="icobtn" id="ttBk">‹</button><b>내 싱크탱크</b><span class="live"><i></i>LIVE</span><span class="sp"></span><button class="pillbtn" id="ttFull">전체 화면 ↗</button><button class="icobtn" id="ttX">✕</button></div><div class="ttv"><iframe id="ttf" title="내 싱크탱크" loading="lazy"></iframe></div><div class="ttfoot"><span><i style="background:#6B7280"></i>팀장 · 배정 · 검수</span><span><i style="background:#3D7BF7"></i>리서처 · 레마로 기사 잇기</span><span><i style="background:#E8833A"></i>PD · 매체 고르기</span><span><i style="background:#8B5CF6"></i>작가 · 장면으로 옮기기</span></div></div>
   <div class="onb" id="onb"></div>
   <button class="arrive" id="arrive"></button>
 </div></div></div>
@@ -558,6 +580,15 @@ function bindPod(S2){const L=podScript(S2,gapsOf(S2));const step=d=>{S.pIdx=Math
   $("#R").querySelector(".ask").onclick=()=>toast("말로 물어보면 진행자가 그 대목부터 다시 이야기해요 (실시간 음성)");
   const on=$("#R").querySelector(".ln.on");on&&S.pIdx&&on.scrollIntoView({block:"nearest",behavior:"smooth"})}
 
+
+/* ── 싱크탱크 펼쳐 보기 ── */
+function tank(mode){const t=$("#tt"),f=$("#ttf");if(!f.src){f.src="../index.html?embed=1";f.onload=()=>{try{const d=f.contentDocument;setTimeout(()=>{const b=d.querySelector("#demo");b&&b.click()},700)}catch(e){}}}
+  t.className="tt open "+mode;fitTank();
+  $("#ttFull").onclick=()=>tank("full");$("#ttBk").onclick=()=>tank("mini");$("#ttX").onclick=()=>{t.className="tt"};
+  $("#ttFull").style.display=mode==="full"?"none":"";$("#ttBk").style.display=mode==="full"?"":"none";
+  if(mode==="mini")toast("지금 일하는 싱크탱크를 작은 창으로 열었어요")}
+function fitTank(){const t=$("#tt"),v=t.querySelector(".ttv"),f=$("#ttf");requestAnimationFrame(()=>{const w=v.clientWidth;f.style.transform=`scale(${w/1280})`;v.style.height=(800*w/1280)+"px"})}
+
 /* ── 커뮤니티 ── */
 const TANKS=[{id:"ym",av:"용",c:"#3D7BF7",n:"용민 신문",f:"1.2만",w:38,tags:["#사회","#현장","#제도"],ai:["#사회·교육 이슈","#현장 인터뷰","#제도의 빈틈"],sum:"현장 목소리로 제도의 빈틈을 짚는 보도가 많아요",rec:true},
 {id:"ms",av:"민",c:"#7C6CF2",n:"민수 기자",f:"8,400",w:21,tags:["#금융","#속보","#데이터"],ai:["#금융 · 비용","#숫자로 풀기","#빠른 속보"],sum:"숫자로 비용과 부담을 풀어 보는 보도가 많아요"},
@@ -589,7 +620,7 @@ function follow(t){const i=S.fol.indexOf(t.id);if(i<0){S.fol.push(t.id);toast(`�
 
 /* ── 홈 ── */
 function home(){
-  $("#topR").innerHTML=`<span class="bell">${ic("bell","#191919",30)}</span>`+(S.art!==null?`<div class="rtop"><button class="icobtn" id="bk">${ic("back","#191919",26)}</button><button class="pillbtn" id="full">전체 보기 ${ic("open","#333",16)}</button></div>`:"");
+  $("#topR").innerHTML=`<span class="bell">${ic("bell","#191919",30)}</span>`+(S.art!==null?`<div class="rtop"><button class="icobtn" id="bk">${ic("back","#191919",26)}</button><button class="pillbtn blue" id="full">${ic("spark","#3D7BF7",16)} 싱크탱크 펼쳐 보기</button></div>`:"");
   const L=$("#L");L.classList.remove("white");
   L.innerHTML=`<h3>오늘 많이 읽은 기사</h3><p class="meta">지금 가장 많이 읽히는 기사</p>
   <div class="hrow">${NEWS.map((n,i)=>`<button class="ncard g${i} ${S.art===i?"on":""}" data-i="${i}"><small>${esc(n.src)}</small><b>${esc(n.t)}</b><span style="margin-top:auto;display:flex;justify-content:space-between">${ic("heart",S.art===i?"#3D7BF7":"#B5B9C0",18,S.art===i?"#3D7BF7":"none")}</span></button>`).join("")}</div>
@@ -614,7 +645,7 @@ function home(){
   <p class="abody">세무사 시험 수석 합격자가 AI로 부정행위를 했다고 유튜브에서 자수했다. 회계사 시험도 같은 방식이었다고 밝혔다. 그는 <span class="mark">성실하게 준비해 온 수험생들에게</span> <span class="mark">허탈감을 줬다며 사과했다.</span></p>
   <div class="story n" style="margin-top:16px"><small>이 기사가 새로 보여 주는 이야기</small><p>정직하게 준비한 수험생</p></div>${(()=>{const at=(S.art===0?"세무사 수석 합격자 AI 부정행위 자백 성실하게 준비해 온 수험생 허탈감 시험 공정":NEWS[S.art].t),K=myKW().filter(k=>k.g!=="직무"&&k.k.test(at));return K.length?`<div class="kwlink">${esc(coName())} 키워드와 이어져요 ${K.map(k=>`<span class="kc in">${esc(k.t)}</span>`).join("")}</div>`:""})()}
   <div style="display:grid;gap:10px;margin-top:18px"><button class="cta ghost" id="more">이 이야기, 다른 면에서 이어져요 ${ic("down","#3D7BF7",18)}</button><button class="cta" id="toWrite">이 기사로 내 생각 쓰기 ${ic("right","#fff",18)}</button></div></div>`;
-  $("#bk").onclick=()=>{S.art=null;home()};$("#full").onclick=()=>toast("AI 싱크탱크 전체 화면은 이 버튼으로 열려요");
+  $("#bk").onclick=()=>{S.art=null;home()};$("#full").onclick=()=>tank("mini");
   $("#more").onclick=()=>openSheet("‘정직하게 준비한 수험생’ 이야기와 이어져요",true);$("#toWrite").onclick=()=>go("write");
 }
 /* ── 시트 ── */
