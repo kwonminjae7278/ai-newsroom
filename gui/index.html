@@ -496,6 +496,22 @@ h3+.meta+.hrow,h3+.meta+.wgrid,h3+.meta+.chips{margin-top:16px}
 .ring3d.out~*{transition:opacity .5s ease,filter .5s ease;opacity:0;filter:blur(8px)}
 .obb.reveal{animation:softin .7s ease both}
 @keyframes softin{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:none}}
+
+/* 스핀 셔터 오빗 */
+.orbit{position:relative;width:100%;height:400px;margin-top:28px}
+.oc{position:absolute;left:50%;top:50%;width:150px;height:150px;border-radius:18px;background:#fff;padding:10px 10px 12px;display:flex;flex-direction:column;will-change:transform,filter,opacity;transform-origin:center}
+.oc .ot{height:62px;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px}
+.oc .ot small{font-size:11px;font-weight:800}
+.oc b{font-size:15px;line-height:1.3;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc p{font-size:11px;color:var(--sub);line-height:1.35;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ocap{position:relative;z-index:400;text-align:center;min-height:52px;margin-top:22px;transition:opacity .4s}
+.ocap b{display:block;font-size:17px}.ocap small{display:block;font-size:13.5px;color:var(--sub);margin-top:6px}
+.ocap.in b,.ocap.in small{animation:up .45s cubic-bezier(.2,.8,.2,1) both}.ocap.in small{animation-delay:.06s}
+.ocap.gone{opacity:0}
+.anstat{width:100%;max-width:420px;margin-top:18px;text-align:center}
+.anstat span{font-size:13.5px;color:var(--blueTx);font-weight:700}
+.anstat .anbar{margin-top:10px}
+.anstat .anbar i{animation-duration:4.2s}
 </style>
 </head>
 <body>
@@ -601,6 +617,40 @@ function bindPod(S2){const L=podScript(S2,gapsOf(S2));const step=d=>{S.pIdx=Math
   $("#R").querySelector(".ask").onclick=()=>toast("말로 물어보면 진행자가 그 대목부터 다시 이야기해요 (실시간 음성)");
   const on=$("#R").querySelector(".ln.on");on&&S.pIdx&&on.scrollIntoView({block:"nearest",behavior:"smooth"})}
 
+
+
+/* ── 스핀 셔터 오빗 (React Bits Spin Shutter 참고 · 바닐라 구현) ── */
+let ORB=null;
+function orbitItems(c){const T=c.tone<.4?"담백형":c.tone>.6?"표현형":"균형형";
+  const I=[["인재상",c.vals[0][0],c.vals[0][1],"#EAF1FF","#3D7BF7","spark"],["채용 공고",O.job+" 직무","하는 일 · 자격 요건","#F2F4F7","#4B5563","doc"],["최근 기사",c.issue[0][0],c.issue[0][1],"#EEF9F6","#0E9F8E","doc"],["인재상",c.vals[1]?c.vals[1][0]:"",c.vals[1]?c.vals[1][1]:"","#EAF1FF","#3D7BF7","spark"],["회사 소개",c.ind,c.d,"#F3EFFF","#7C6CF2","users"],["글 톤",T,c.toneTx||"","#FFF4E5","#E8833A","pen"],["최근 기사",c.issue[1]?c.issue[1][0]:"",c.issue[1]?c.issue[1][1]:"","#EEF9F6","#0E9F8E","doc"],["인재상",c.vals[2]?c.vals[2][0]:"",c.vals[2]?c.vals[2][1]:"","#EAF1FF","#3D7BF7","spark"],["일하는 방식","팀 · 협업","공고 속 문장에서","#F3EFFF","#7C6CF2","users"],["사업",(c.biz||"").split(/[,·]/)[0],"회사가 하는 일","#F2F4F7","#4B5563","doc"]];
+  return I.filter(x=>x[1])}
+function startOrbit(c){const host=$("#orb");if(!host)return;ORB&&ORB.stop();
+  const items=orbitItems(c),N=14,cards=[];
+  for(let i=0;i<N;i++){const it=items[i%items.length],d=document.createElement("div");d.className="oc";
+    d.innerHTML=`<div class="ot" style="background:${it[3]}"><span style="color:${it[4]}">${ic(it[5],it[4],22)}</span><small style="color:${it[4]}">${esc(it[0])}</small></div><b>${esc(it[1])}</b><p>${esc(it[2])}</p>`;host.appendChild(d);cards.push({el:d,it})}
+  const tilt=20*Math.PI/180,roll=-20*Math.PI/180,D=3.2,aper=.45,haze=.35,cr=Math.cos(roll),sr=Math.sin(roll);
+  let base=0,t0=performance.now(),last=t0,rpm=5,run=true,out=0,outT=0,done=null,front=-1;
+  const cap=$("#ocap"),tx=$("#anTx"),msgs=["채용 공고 읽는 중","회사 소개 살펴보는 중","최근 기사 3편 읽는 중","인재상 정리하는 중"];
+  function frame(now){if(!run)return;const dt=(now-last)/1000;last=now;const W=host.clientWidth,H=host.clientHeight,R=Math.min(W*.44,H*.9);
+    const intro=Math.min(1,(now-t0)/1400),e=1-Math.pow(1-intro,3);
+    base+=dt*rpm/60*2*Math.PI*(out?2.2:1);
+    if(out){outT=Math.min(1,(now-out)/700)}
+    let best=-9,bi=0;
+    cards.forEach((c,i)=>{const th=base+i*2*Math.PI/N*e;const X=Math.sin(th),Z=Math.cos(th);
+      const Y=Z*Math.sin(tilt),Zc=Z*Math.cos(tilt);const k=D/(D-Zc);
+      let x=X*R*k*.92,y=Y*R*k*.92;const rx=x*cr-y*sr,ry=x*sr+y*cr;
+      const sz=.38*R*k*(1+outT*.25);const blur=Math.abs(1-Zc)*aper*9*(1-0)+outT*18;
+      const op=(1-haze*(1-Zc)/2)*(1-outT)*Math.min(1,intro*2);
+      c.el.style.transform=`translate(-50%,-50%) translate(${rx}px,${ry-R*.16}px) scale(${sz/150})`;
+      c.el.style.filter=`blur(${blur.toFixed(1)}px)`;c.el.style.opacity=op.toFixed(3);c.el.style.zIndex=Math.round(Zc*100)+100;
+      c.el.style.boxShadow=`0 ${10*k}px ${30*k}px rgba(30,40,90,${(.12+.1*Zc).toFixed(2)})`;
+      if(Zc>best){best=Zc;bi=i}});
+    if(bi!==front){front=bi;const it=cards[bi].it;cap.querySelector("b").textContent=it[0]+" · "+it[1];cap.querySelector("small").textContent=it[2];cap.classList.remove("in");void cap.offsetWidth;cap.classList.add("in")}
+    const p=Math.min(3,Math.floor((now-t0)/1000));tx&&tx.textContent!==msgs[p]&&(tx.textContent=msgs[p]);
+    if(out&&outT>=1){run=false;done&&done();return}
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  ORB={stop(){run=false},finish(cb){done=cb;out=performance.now();$("#ocap")&&$("#ocap").classList.add("gone")}}}
 
 /* ── 싱크탱크 펼쳐 보기 ── */
 function tank(mode){const t=$("#tt"),f=$("#ttf");if(!f.src){f.src="../index.html?embed=1";f.onload=()=>{try{const d=f.contentDocument;setTimeout(()=>{const b=d.querySelector("#demo");b&&b.click()},700)}catch(e){}}}
@@ -833,11 +883,9 @@ function renderOnb(){const o=O,st=o.step,el=$("#onb");
      <div class="chips" style="margin-top:14px;gap:8px">${IND.map(x=>`<button class="chip md ${o.ind===x?"on":""}" data-ind="${x}">${x}</button>`).join("")}</div><div class="cos" id="obCos"></div>`;
     foot=`<span class="cnt" id="obCnt"></span><button class="cta" id="obNext">다음</button>`}
   if(st===3&&o.anl){const c=coOf(o.cos[0]);
-    body=`<div class="anl"><div class="ring3d" id="r3"><div class="car">${[["doc","채용 공고",esc(o.job)+" 직무 설명"],["users","회사 소개",esc(c.ind)],["spark","인재상",esc(c.vals[0][0])],["doc","최근 기사",esc(c.issue[0][0])],["heart","일하는 방식",esc(c.vals[1]?c.vals[1][0]:"")],["doc","최근 기사",esc(c.issue[1]?c.issue[1][0]:"")],["spark","인재상",esc(c.vals[2]?c.vals[2][0]:"")],["pen","글 톤",c.tone<.4?"담백형":c.tone>.6?"표현형":"균형형"]].map((x,i)=>`<div class="c3" style="--a:${i*45}deg;--d:${i*.12}s"><span>${ic(x[0],"#3D7BF7",18)}</span><small>${x[1]}</small><b>${x[2]}</b></div>`).join("")}</div></div>
-     <span class="step" style="margin-top:8px">회사 특성 분석</span><h2 class="anh">${esc(c.n)}의 <em>인재상</em>을 분석하고 있어요</h2><p class="lead" style="text-align:center">${esc(o.job)} 직무 · 고른 회사 ${o.cos.length}곳을 바탕으로 읽고 있어요</p>
-     <div class="floats">${c.vals.map((v,i)=>`<span style="animation-delay:${.5+i*.45}s">${esc(v[0])}</span>`).join("")}<span style="animation-delay:1.9s">${esc(c.issue[0][0])}</span></div>
-     <ul class="steps">${[["채용 공고 읽는 중",`${esc(c.n)} 공고 · 직무 설명`],["회사 소개 살펴보는 중","사업 · 일하는 방식"],["최근 기사 3편 읽는 중","요즘 마주한 이슈"],["인재상 정리하는 중","글의 방향 · 좋아하는 톤"]].map((x,i)=>`<li style="--d:${i*.7}s"><span class="ck"></span><b>${x[0]}</b><small>${x[1]}</small></li>`).join("")}</ul>
-     <div class="anbar"><i></i></div></div>`;
+    body=`<div class="anl"><span class="step">회사 특성 분석</span><h2 class="anh">${esc(c.n)}의 <em>인재상</em>을 분석하고 있어요</h2><p class="lead" style="text-align:center">${esc(o.job)} 직무 · 고른 회사 ${o.cos.length}곳의 공고와 기사를 읽고 있어요</p>
+     <div class="orbit" id="orb"></div><div class="ocap" id="ocap"><b></b><small></small></div>
+     <div class="anstat"><span id="anTx">채용 공고 읽는 중</span><div class="anbar"><i></i></div></div></div>`;
     foot=`<button class="cta" disabled>인재상 분석 중…</button>`}
   else if(st===3){const c=coOf(o.cos[o.tab]),sats=[["인재상",c.vals[0][0],"#3D7BF7",-90],["사업",c.d.split(" · ")[0],"#7C6CF2",0],["요즘 이슈",c.issue[0][0],"#0E9F8E",90],["글 톤",c.tone<.4?"담백형":c.tone>.6?"표현형":"균형형","#F08A00",180]];
     body=`<span class="step">회사 특성 분석</span><h2>${esc(jo(c.n,"은","는"))} 이런 회사예요</h2><p class="lead">채용 공고 · 회사 소개 · 최근 기사를 바탕으로 정리했어요. 이 회사에 맞는 글의 방향을 잡을 때 써요.</p>
@@ -874,7 +922,7 @@ function renderOnb(){const o=O,st=o.step,el=$("#onb");
   if(st===3)el.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{o.tab=+b.dataset.tab;renderOnb()});
   if(st===4)el.querySelectorAll("[data-kw]").forEach(b=>b.onclick=()=>{const t=b.dataset.kw,i=o.off.indexOf(t);if(i>=0)o.off.splice(i,1);else o.off.push(t);b.classList.toggle("on",i>=0)});
   nx.onclick=()=>{if(nx.disabled)return;if(st===1&&o.job!==(S.prof&&S.prof.job))o.off=[];if(st===3)o.tab=0;
-    if(st===2){o.step=3;o.anl=true;renderOnb();clearTimeout(O.anT);O.anT=setTimeout(()=>{if(O.step!==3)return;const r=$("#r3");r&&r.classList.add("out");setTimeout(()=>{if(O.step!==3)return;O.anl=false;renderOnb();const b=$("#obb");b&&b.classList.add("reveal")},650)},3600);return}
+    if(st===2){o.step=3;o.anl=true;renderOnb();clearTimeout(O.anT);requestAnimationFrame(()=>startOrbit(coOf(o.cos[0])));O.anT=setTimeout(()=>{if(O.step!==3)return;ORB&&ORB.finish(()=>{if(O.step!==3)return;O.anl=false;renderOnb();const b=$("#obb");b&&b.classList.add("reveal")})},4200);return}
     if(st<4){o.step++;renderOnb();return}
     S.prof={job:o.job.trim(),cos:o.cos,off:o.off};store.set("gui.prof",JSON.stringify(S.prof));closeOnb();profChip();go(S.view==="home"?"home":S.view);toast(`이제 글을 쓸 때 ${coName()} 키워드가 함께 보여요`)}}
 
