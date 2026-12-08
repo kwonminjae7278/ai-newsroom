@@ -552,7 +552,7 @@ const NEXT=[["금융","취업 학원비 5년 새 20% 올라","준비하는 데 �
 function rail(){const sel=S.view==="home"?0:S.view==="community"?2:1;$("#rail").innerHTML=[["home","홈"],["pen","글쓰기"],["users","커뮤니티"],["user","마이페이지"]].map(([n,l],i)=>`<button data-i="${i}" class="${i===sel?"on":""}">${ic(n,"currentColor",30)}<span>${l}</span></button>`).join("");
   $("#rail").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0)go("home");else if(i===1)go(S.view==="home"||S.view==="community"?"write":S.view);else if(i===2)go("community");else if(i===3)openOnb(1);else toast("UT에서는 홈 · 글쓰기 화면만 보여 드려요")})}
 
-function go(v){S.view=v;closeSheet();rail();({home:home,write:write,webtoon:webtoon,community:community})[v]();$("#L").scrollTop=0;$("#R").scrollTop=0}
+function go(v){clearTimeout(S.shT);S.view=v;closeSheet();rail();({home:home,write:write,webtoon:webtoon,community:community})[v]();$("#L").scrollTop=0;$("#R").scrollTop=0}
 
 
 
@@ -661,7 +661,7 @@ function home(){
   <div class="story n" style="margin-top:16px"><small>이 기사가 새로 보여 주는 이야기</small><p>정직하게 준비한 수험생</p></div>${(()=>{const at=(S.art===0?"세무사 수석 합격자 AI 부정행위 자백 성실하게 준비해 온 수험생 허탈감 시험 공정":NEWS[S.art].t),K=myKW().filter(k=>k.g!=="직무"&&k.k.test(at));return K.length?`<div class="kwlink">${esc(coName())} 키워드와 이어져요 ${K.map(k=>`<span class="kc in">${esc(k.t)}</span>`).join("")}</div>`:""})()}
   <div style="display:grid;gap:10px;margin-top:18px"><button class="cta ghost" id="more">이 이야기, 다른 면에서 이어져요 ${ic("down","#3D7BF7",18)}</button><button class="cta" id="toWrite">이 기사로 내 생각 쓰기 ${ic("right","#fff",18)}</button></div></div>`;
   $("#bk").onclick=()=>{S.art=null;home()};$("#full").onclick=()=>tank("mini");
-  $("#more").onclick=()=>openSheet("‘정직하게 준비한 수험생’ 이야기와 이어져요",true);$("#toWrite").onclick=()=>go("write");
+  $("#more").onclick=()=>openSheet("‘정직하게 준비한 수험생’ 이야기와 이어져요",true);clearTimeout(S.shT);if(S.shFor!==S.art){S.shFor=S.art;S.shT=setTimeout(()=>{if(S.view==="home"&&S.art!==null&&!$("#sheet").classList.contains("open"))openSheet("‘정직하게 준비한 수험생’ 이야기와 이어져요",true)},1500)}$("#toWrite").onclick=()=>go("write");
 }
 /* ── 시트 ── */
 function openSheet(sub,cta){const sh=$("#sheet");sh.innerHTML=`<div class="grab"></div><h4>이어서 읽어 볼 기사</h4><p class="meta">${esc(sub)}</p><div class="next">${NEXT.map((x,i)=>`<button class="${i===0?"on":""}" data-i="${i}"><span class="chip ${i===0?"blue":""}" style="height:24px;font-size:12px;padding:0 9px">${x[0]}</span><div class="th" style="background:linear-gradient(135deg,${x[3]},#fff)">${ic("doc",x[4],26)}</div><b>${x[1]}</b><em>→ ${x[2]}</em></button>`).join("")}</div>${cta?`<button class="cta" id="sheetCta" style="margin-top:16px">이 기사로 내 생각 쓰기 ${ic("right","#fff",18)}</button>`:""}`;
@@ -883,7 +883,7 @@ function write(){
   <div class="story k"><small>이미 아는 이야기</small><p>수석 합격자의 AI 부정행위</p></div>
   <div class="story n"><small>새로 보이는 이야기</small><p>정직하게 준비한 수험생</p></div>
   <button class="cta" id="more2" style="margin-top:14px;height:44px;font-size:14.5px">이 이야기, 다른 면에서 이어져요 ${ic("down","#fff",16)}</button></div>`;
-  $("#bk2").onclick=()=>go("home");$("#more2").onclick=()=>openSheet("쓰는 중에도 다른 면의 기사를 꺼내 볼 수 있어요");
+  $("#bk2").onclick=()=>go("home");$("#more2").onclick=()=>openSheet("쓰는 중에도 다른 면의 기사를 꺼내 볼 수 있어요");clearTimeout(S.shT);S.shT=setTimeout(()=>{if(S.view==="write"&&!$("#sheet").classList.contains("open"))openSheet("쓰는 중에도 다른 면의 기사를 꺼내 볼 수 있어요")},1500);
   const R=$("#R");R.classList.add("white");
   R.innerHTML=`<div class="fade"><p class="meta">내 생각 쓰기 · 자소서 사회 이슈 문항</p><div class="editor" style="padding:6px 0"><textarea id="ta2" spellcheck="false" placeholder="기사를 읽고 든 생각을 써 보세요"></textarea><div class="cnt"><span id="c2"></span><span>AI는 내 문장을 고치지 않아요</span></div></div>
   <div class="kwc" id="kw2"></div>
