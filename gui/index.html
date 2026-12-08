@@ -438,7 +438,7 @@ function mmDetail(){const n=MMN.find(x=>x.id===MMV.sel),d=$("#mmd");if(!d)return
   const tg=mmTag(n),u=mmUsed(n);
   const st=n.d===0?"이 마인드맵의 시작점이에요":n.d===3?"다음에 이어 읽어 볼 이야기예요":u?"내 글에 이미 엮었어요":"아직 내 글에 없어요";
   const q=n.d===0?"이 기사에서 가장 마음에 걸린 장면은 무엇인가요?":n.d===3?`‘${n.t}’까지 보면, 내 생각이 달라지나요?`:u?`‘${n.t}’ 다음엔 어떤 이야기로 이어 갈까요?`:`‘${n.t}’와 내 주장은 어떻게 이어질까요?`;
-  d.innerHTML=`<b>${esc(n.t)}</b><p class="meta">${esc(n.sec)} · ${st}${tg?` · ${esc(coName())}가 찾는 ‘${esc(tg)}’와 닿아요`:""}</p><div class="row"><span class="chip blue">${esc(q)}</span>${n.d>=2?`<button class="pillbtn blue" id="mmOpen">${n.d===3?"이 이야기로 기사 찾기":"이 키워드의 기사 보기"}</button>`:""}</div>`;
+  d.innerHTML=`<b>${esc(n.t)}</b><p class="meta">${esc(n.sec)} · ${st}${tg?` · ${esc(jo(coName(),"이","가"))} 찾는 ‘${esc(tg)}’와 닿아요`:""}</p><div class="row"><span class="chip blue">${esc(q)}</span>${n.d>=2?`<button class="pillbtn blue" id="mmOpen">${n.d===3?"이 이야기로 기사 찾기":"이 키워드의 기사 보기"}</button>`:""}</div>`;
   const o=$("#mmOpen");if(o)o.onclick=()=>{closeMap();openSheet(`‘${n.t}’ 쪽 기사와 이어져요`)}}
 function mmTarget(){const T={},W=[];MMN.forEach(n=>{if(mmVis(n))W[n.d]=Math.max(W[n.d]||0,n.w)});
   const X=[0];for(let d=1;d<W.length;d++)X[d]=X[d-1]+W[d-1]+58;
@@ -478,8 +478,10 @@ function mmPan(){const cv=$("#mmcv");let st=null;
 /* ── 온보딩: 직무 → 회사 → 회사 특성 → 키워드 ──
    회사 인재상에 맞춰 써야 한다는 근거: 자소서 컨설턴트 · 영화 칼럼니스트 인터뷰, 교수님 피드백.
    회사 특성 분석의 회전 인터랙션은 다음 단계에서 .orb .spin 에 붙인다. */
-const JOBS=["서비스 기획","UX 디자이너","마케터","데이터 분석가","금융 영업","회계·세무","콘텐츠 에디터","공공기관 행정","인사(HR)","브랜드 마케터"];
-const JOBKW={"서비스 기획":[["사용자 관점",/사용자|이용자|수험생|사람/,"이 일을 겪는 사람은 누구이고, 무엇이 불편할까요?"],["문제 정의",/문제|원인|왜/,"이 사건에서 진짜 문제는 무엇이라고 보나요?"]],
+const JOBS=["세무사","변호사","서비스 기획","UX 디자이너","마케터","데이터 분석가","금융 영업","회계·세무","콘텐츠 에디터","공공기관 행정","인사(HR)","브랜드 마케터"];
+const JOBKW={"세무사":[["고객 신뢰",/신뢰|믿/,"고객이 세무사에게 맡기는 건 무엇일까요?"],["원칙",/원칙|규정|기준|공정/,"불리해도 지키는 내 원칙은 무엇인가요?"]],
+ "변호사":[["원칙",/원칙|규정|기준|공정/,"이 일에서 지켜야 할 기준은 무엇일까요?"],["사실 확인",/사실|확인|근거/,"내 주장을 받쳐 줄 사실이 있나요?"]],
+ "서비스 기획":[["사용자 관점",/사용자|이용자|수험생|사람/,"이 일을 겪는 사람은 누구이고, 무엇이 불편할까요?"],["문제 정의",/문제|원인|왜/,"이 사건에서 진짜 문제는 무엇이라고 보나요?"]],
  "UX 디자이너":[["사용자 경험",/사용자|경험|불편/,"이 일을 겪는 사람은 어떤 순간이 가장 불편했을까요?"],["관찰",/봤|보니|관찰/,"내가 직접 본 장면이 있나요?"]],
  "마케터":[["고객 마음",/고객|사람|마음/,"이 이슈에 사람들은 어떤 마음일까요?"],["메시지",/한마디|메시지|말/,"내 생각을 한 문장으로 말하면?"]],
  "데이터 분석가":[["근거 숫자",/\d|%|데이터/,"내 주장을 받쳐 줄 숫자가 있나요?"],["원인 찾기",/원인|왜|때문/,"이 일이 일어난 원인은 무엇일까요?"]],
@@ -489,16 +491,19 @@ const JOBKW={"서비스 기획":[["사용자 관점",/사용자|이용자|수험
  "공공기관 행정":[["공공성",/공공|모두|사회/,"이 일이 모두에게 어떤 영향을 주나요?"],["제도 개선",/제도|대책|규정/,"무엇을 바꾸면 다시 일어나지 않을까요?"]],
  _:[["직무 경험",/경험|해 봤|일했/,"이 일과 닮은 내 경험이 있나요?"],["문제 정의",/문제|원인|왜/,"이 사건에서 진짜 문제는 무엇인가요?"]]};
 const CO=[
+ {id:"nuri",n:"누리세무법인",ind:"세무",d:"기업 세무 · 회계 자문",hire:true,c:["#FFF1DC","#E08600"],vals:[["정직","불리해도 사실대로 말해요",/정직/],["정확","숫자 하나도 틀리지 않게 확인해요",/정확|숫자|\d/],["책임감","맡은 일은 끝까지 책임져요",/책임/]],biz:"AI 세무 도구를 들여 자문 방식을 바꾸는 중이에요",issue:[["세무사 시험 부정행위","AI 커닝 사건으로 업계의 신뢰가 흔들리고 있어요",/세무사|부정행위/],["AI 세무 도구","사람의 판단이 어디까지 필요한지가 화두예요",/AI|자동/]],tone:.06,toneTx:"미사여구나 웅변 같은 문체는 피하고, 경력과 사실을 담백하게 적은 글을 좋아해요"},
+ {id:"bareum",n:"바름법률사무소",ind:"법률",d:"기업 · 노동 법률 자문",hire:true,c:["#EDEFF3","#4B5563"],vals:[["원칙","규정 안에서 답을 찾아요",/원칙|규정|기준/],["신뢰","의뢰인이 믿고 맡길 수 있게",/신뢰|믿/],["꼼꼼함","작은 사실도 놓치지 않아요",/꼼꼼|사실|확인/]],biz:"AI 관련 분쟁 자문을 늘리고 있어요",issue:[["시험 부정행위 처벌","AI 커닝을 어떻게 처벌할지가 화두예요",/처벌|부정행위/],["AI 책임","AI가 낸 결과의 책임을 누가 지는지 논의 중이에요",/AI|책임/]],tone:.08,toneTx:"꾸미는 말 없이 사실과 근거를 담백하게 쓴 글을 좋아해요"},
  {id:"orum",n:"오름에듀",ind:"IT·교육",d:"AI 학습 · 시험 감독 플랫폼",hire:true,c:["#DDF5F1","#0E9F8E"],vals:[["공정한 배움","누구나 같은 기준으로 배우고 평가받게 해요",/공정/],["신뢰","학생과 학부모가 믿고 맡길 수 있어야 해요",/신뢰|믿/],["끝까지 책임","만든 기능이 실제로 쓰일 때까지 챙겨요",/책임/]],biz:"AI 튜터와 온라인 시험 감독 서비스를 키우고 있어요",issue:[["시험장 AI 커닝","AI로 부정행위를 막는 감독 기술이 화두예요",/커닝|부정행위/],["AI 윤리","공부에 AI를 어디까지 써도 되는지 기준을 세우는 중이에요",/AI|윤리/]],tone:.35,toneTx:"사실과 경험을 담백하게 쓰되, 내 시선이 한 줄은 보이는 글을 좋아해요"},
  {id:"hanbit",n:"한빛은행",ind:"금융",d:"시중 은행 · 디지털 금융",hire:true,c:["#E3EDFF","#3D7BF7"],vals:[["신뢰","돈을 맡기는 일은 믿음에서 시작해요",/신뢰|믿/],["고객 중심","상품보다 고객의 상황을 먼저 봐요",/고객|이용자|사람/],["디지털 전환","창구 일을 앱으로 옮기고 있어요",/디지털|AI|앱/]],biz:"모바일 뱅킹과 청년 금융 상품을 늘리고 있어요",issue:[["청년 금융 부담","취업 준비 비용 같은 청년의 돈 문제가 화두예요",/비용|학원비|부채|돈/],["금융 사기 예방","AI를 쓴 금융 사기를 막는 일이 커졌어요",/사기|부정/]],tone:.15,toneTx:"미사여구보다 경력과 사실을 담백하게 쓴 글을 좋아해요"},
  {id:"hangyeol",n:"한결공사",ind:"공공",d:"국가 자격시험 운영 기관",hire:true,c:["#EEE9FF","#7C6CF2"],vals:[["공정","모두에게 같은 기회를 줘요",/공정/],["청렴","작은 부정도 넘기지 않아요",/청렴|정직/],["공공성","한 사람보다 모두를 먼저 생각해요",/공공|사회|모두/]],biz:"자격시험 관리와 부정행위 방지 제도를 손보고 있어요",issue:[["시험 부정행위 대책","AI 커닝 이후 시험장 규정을 다시 짜고 있어요",/대책|부정행위|처벌/],["시험 제도 신뢰","시험 결과를 믿을 수 있느냐가 화두예요",/신뢰|제도/]],tone:.1,toneTx:"꾸미는 말보다 경력과 사실만 담백하게 적은 글이 좋은 결과를 얻어요"},
  {id:"moa",n:"모아커머스",ind:"IT·커머스",d:"온라인 쇼핑 플랫폼",hire:true,c:["#FFE9EC","#E5484D"],vals:[["실행력","생각보다 먼저 해 봐요",/실행|해 봤|직접/],["데이터로 말하기","느낌보다 숫자로 판단해요",/데이터|\d|%/],["고객 집착","고객의 불편을 끝까지 파고들어요",/고객|이용자|사람/]],biz:"AI 추천과 빠른 배송을 키우고 있어요",issue:[["청년 소비","20대의 지갑 사정이 바뀌고 있어요",/소비|돈|비용/],["AI 추천 공정성","AI가 누구에게 무엇을 보여 주는지가 화두예요",/AI|공정/]],tone:.45,toneTx:"경험을 숫자와 함께 짧고 분명하게 쓴 글을 좋아해요"},
- {id:"gyeol",n:"결미디어",ind:"미디어",d:"영상 · 웹툰 콘텐츠 제작",hire:true,c:["#F3E8FF","#9B51E0"],vals:[["나만의 시선","같은 사건도 다르게 보는 눈",/시선|관점|생각/],["표현력","장면이 그려지는 문장",/표현|장면|이야기/],["기획력","재료를 엮어 하나의 이야기로",/기획|구성|엮/]],biz:"웹툰과 숏폼 오리지널을 늘리고 있어요",issue:[["AI 창작 논란","AI로 만든 작품을 어디까지 인정할지가 화두예요",/AI|창작/],["콘텐츠 신뢰","가짜 정보와 사실 확인이 중요해졌어요",/신뢰|가짜|사실/]],tone:.85,toneTx:"이력 자체보다 독창적인 표현이 살아 있는 글을 좋아해요"},
- {id:"nuri",n:"누리세무법인",ind:"세무·회계",d:"기업 세무 · 회계 자문",hire:false,c:["#FFF1DC","#E08600"],vals:[["정확","숫자 하나도 틀리지 않게",/정확|숫자|\d/],["원칙","규정 안에서 답을 찾아요",/원칙|규정|기준/],["정직","불리해도 사실대로",/정직/]],biz:"AI 회계 도구를 들여 자문 방식을 바꾸는 중이에요",issue:[["세무사 시험 부정행위","업계의 신뢰가 흔들리고 있어요",/세무사|부정행위/],["AI 회계 도구","사람의 판단이 어디까지 필요한지가 화두예요",/AI|자동/]],tone:.05,toneTx:"미사여구나 웅변 같은 문체보다 담백한 글을 좋아해요"},
+ {id:"gyeol",n:"결아트랩",ind:"예술·전시",d:"전시 기획 · 문화 마케팅",hire:true,c:["#F3E8FF","#9B51E0"],vals:[["나만의 시선","같은 사건도 다르게 보는 눈",/시선|관점|생각/],["표현력","장면이 그려지는 문장",/표현|장면|이야기/],["기획력","재료를 엮어 하나의 이야기로",/기획|구성|엮/]],biz:"AI 작품 전시와 브랜드 협업 전시를 늘리고 있어요",issue:[["AI 창작 논란","AI로 만든 작품을 어디까지 인정할지가 화두예요",/AI|창작/],["관객 경험","관객이 직접 참여하는 전시가 늘고 있어요",/관객|경험|참여/]],tone:.9,toneTx:"이력 자체보다, 나만의 독창적인 표현이 살아 있는 글을 좋아해요"},
  {id:"saebom",n:"새봄제약",ind:"제약·바이오",d:"전문의약품 · 바이오",hire:false,c:["#E3F6E8","#2E9D57"],vals:[["생명 존중","사람의 몸을 다루는 일",/생명|건강|사람/],["정직","데이터를 꾸미지 않아요",/정직|사실/],["끈기","10년을 버티는 연구",/끈기|버티|노력/]],biz:"바이오 신약 연구를 늘리고 있어요",issue:[["연구 윤리","실험 데이터의 정직성이 화두예요",/윤리|정직|조작/],["AI 신약 개발","AI로 후보 물질을 찾는 중이에요",/AI/]],tone:.15,toneTx:"사실과 경력을 담백하게 적은 글을 좋아해요"},
  {id:"daon",n:"다온게임즈",ind:"IT·게임",d:"모바일 · PC 게임",hire:false,c:["#E6F4FF","#1D8CE0"],vals:[["재미","사람을 즐겁게 하는 일",/재미|즐거/],["공정한 플레이","핵과 어뷰징을 막아요",/공정|부정/],["소통","유저와 함께 만들어요",/소통|사람|유저/]],biz:"글로벌 모바일 게임을 키우고 있어요",issue:[["게임 속 부정행위","AI 핵을 막는 기술이 화두예요",/부정행위|핵|커닝/],["확률형 아이템","공정한 확률 공개가 요구돼요",/공정|확률/]],tone:.7,toneTx:"게임을 바라보는 나만의 시선이 보이는 글을 좋아해요"}];
-const IND=["전체","금융","IT","공공","미디어","그 외"];
-const PROF0={job:"서비스 기획",cos:["orum"],off:[]};
+const JOBIND={"세무사":/세무|법률|금융|공공/,"변호사":/법률|세무|공공/,"회계·세무":/세무|금융/,"금융 영업":/금융/,"공공기관 행정":/공공/,"콘텐츠 에디터":/예술|미디어/,"브랜드 마케터":/예술|커머스/,"마케터":/예술|커머스/};
+const fitJob=(c,j)=>!!(JOBIND[j]&&JOBIND[j].test(c.ind));
+const IND=["전체","세무·법률","금융","IT","공공","예술·전시","그 외"];
+const PROF0={job:"세무사",cos:["nuri"],off:[]};
 S.prof=(()=>{try{return JSON.parse(store.get("gui.prof"))}catch(e){return null}})();
 const prof=()=>S.prof||PROF0;
 const batchim=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28!==0};
@@ -506,13 +511,13 @@ const jo=(w,a,b)=>w+(batchim(w)?a:b);
 const coOf=id=>CO.find(c=>c.id===id)||CO[0];
 const coName=()=>coOf(prof().cos[0]).n;
 function kwList(p){const c=coOf(p.cos[0]),j=JOBKW[p.job]||JOBKW._;
-  return [...c.vals.map(v=>({t:v[0],k:v[2],q:`${c.n}가 찾는 ‘${v[0]}’, 내 글의 어느 문장과 이어질까요?`,g:"인재상",gi:0})),
+  return [...c.vals.map(v=>({t:v[0],k:v[2],q:`${jo(c.n,"이","가")} 찾는 ‘${v[0]}’, 내 글의 어느 문장과 이어질까요?`,g:"인재상",gi:0})),
     ...j.map(x=>({t:x[0],k:x[1],q:x[2],g:"직무",gi:1})),
-    ...c.issue.map(v=>({t:v[0],k:v[2],q:`${c.n}가 요즘 마주한 ‘${v[0]}’, 내 생각은 어느 쪽인가요?`,g:"이슈",gi:2}))]}
+    ...c.issue.map(v=>({t:v[0],k:v[2],q:`${jo(c.n,"이","가")} 요즘 마주한 ‘${v[0]}’, 내 생각은 어느 쪽인가요?`,g:"이슈",gi:2}))]}
 const myKW=()=>{const p=prof();return kwList(p).filter(k=>!p.off.includes(k.t))};
 function profChip(){const p=prof(),b=$("#prof");b.innerHTML=`${esc(p.job)} · ${esc(coName())}${p.cos.length>1?` 외 ${p.cos.length-1}곳`:""} ${ic("cr","#3B6FE0",14)}`;b.onclick=()=>openOnb(1)}
 function kwCard(el,sm){if(!el)return;const K=myKW(),inK=K.filter(k=>k.k.test(S.text));
-  el.innerHTML=`<div class="hd"><span>${esc(coName())}가 찾는 키워드</span><small>내 글에 ${inK.length} / ${K.length}</small></div><div class="chips">${K.map(k=>`<button class="kc ${k.k.test(S.text)?"in":""}" data-kq="${esc(k.q)}">${esc(k.t)}</button>`).join("")}</div>`;
+  el.innerHTML=`<div class="hd"><span>${esc(jo(coName(),"이","가"))} 찾는 키워드</span><small>내 글에 ${inK.length} / ${K.length}</small></div><div class="chips">${K.map(k=>`<button class="kc ${k.k.test(S.text)?"in":""}" data-kq="${esc(k.q)}">${esc(k.t)}</button>`).join("")}</div>`;
   el.querySelectorAll("[data-kq]").forEach(b=>b.onclick=()=>{const h=$("#qh");if(h){h.textContent=b.dataset.kq;h.style.display="block"}else toast(b.dataset.kq)})}
 
 let O=null;
@@ -522,7 +527,7 @@ function renderOnb(){const o=O,st=o.step,el=$("#onb");
   const head=`<div class="obh"><button class="bk ${st===1&&!S.prof?"hide":""}" id="obBk">${ic("back","#191919",26)}</button><div class="obp">${[1,2,3,4].map(i=>`<i class="${i<=st?"on":""}"></i>`).join("")}</div><small>${st} / 4</small></div>`;
   let body="",foot="";
   if(st===1){body=`<span class="step">내 직무</span><h2>어떤 일을 하고 싶나요?</h2><p class="lead">하고 싶은 일을 알면, 그 일을 하는 사람에게 필요한 기사와 키워드를 골라 드려요.</p>
-     <label class="inp">${ic("search","#8B8F97",22)}<input id="obJob" placeholder="예) 서비스 기획" value="${esc(o.job)}" autocomplete="off"></label><div id="obSug"></div>
+     <label class="inp">${ic("search","#8B8F97",22)}<input id="obJob" placeholder="예) 세무사" value="${esc(o.job)}" autocomplete="off"></label><div id="obSug"></div>
      <div class="obsec"><small>많이 찾는 직무</small><div class="chips">${JOBS.map(j=>`<button class="chip lg ${o.job===j?"on":""}" data-j="${esc(j)}">${esc(j)}</button>`).join("")}</div></div>`;
     foot=`<button class="cta" id="obNext" ${o.job.trim()?"":"disabled"}>다음</button>`}
   if(st===2){body=`<span class="step">${esc(o.job)}</span><h2>지원하고 싶은 회사를 골라 주세요</h2><p class="lead">${esc(o.job)} 직무를 뽑는 회사부터 보여 드려요. 최대 3곳까지 고를 수 있어요.</p>
@@ -537,10 +542,10 @@ function renderOnb(){const o=O,st=o.step,el=$("#onb");
        <div class="core" style="background:linear-gradient(135deg,${c.c[0]},#fff);color:${c.c[1]}">${esc(c.n[0])}</div><p class="cap2">${esc(c.n)} · ${esc(c.ind)}</p></div>
      <div class="acol"><div class="acard"><h5>인재상</h5><div class="vals">${c.vals.map((v,i)=>`<div><span class="n">${i+1}</span><span><b>${esc(v[0])}</b><p>${esc(v[1])}</p></span></div>`).join("")}</div></div>
        <div class="acard"><h5>요즘 이 회사가 마주한 이슈</h5><div class="iss">${c.issue.map(v=>`<div><b>${esc(v[0])}</b><p>${esc(v[1])}</p></div>`).join("")}</div></div>
-       <div class="acard"><h5>이 회사가 좋아하는 자소서 글 톤</h5><div class="tone"><div class="tr"><i style="left:${c.tone*100}%"></i></div><div class="lbs"><span>담백하게 · 사실 위주</span><span>표현이 살아 있게</span></div><p>${esc(c.toneTx)}</p></div></div></div></div>
+       <div class="acard"><h5>이 회사가 좋아하는 자소서 글 톤</h5><div class="tone"><div class="tr"><i style="left:${c.tone*100}%"></i></div><div class="lbs"><span>담백하게 · 사실 위주</span><span>표현이 살아 있게</span></div><p>${esc(c.toneTx)}</p><p class="asrc" style="margin-top:8px">같은 글도 회사마다 다르게 읽혀요 · 세무 · 법률 사무소는 담백하게, 예술 · 전시 · 마케팅은 표현이 살아 있게</p></div></div></div></div>
      <p class="asrc">${esc(c.n)}의 사업: ${esc(c.biz)}</p>`;
     foot=`<button class="cta" id="obNext">이 회사에 맞는 키워드 찾기</button>`}
-  if(st===4){const c=coOf(o.cos[0]),K=kwList({job:o.job,cos:o.cos});const G=[["인재상",`${c.n}가 찾는 사람`],["직무",`${o.job}에게 필요한 시선`],["이슈",`${c.n}가 요즘 마주한 일`]];
+  if(st===4){const c=coOf(o.cos[0]),K=kwList({job:o.job,cos:o.cos});const G=[["인재상",`${jo(c.n,"이","가")} 찾는 사람`],["직무",`${o.job}에게 필요한 시선`],["이슈",`${jo(c.n,"이","가")} 요즘 마주한 일`]];
     body=`<span class="step">키워드 발굴</span><h2>글을 쓸 때 챙길 키워드예요</h2><p class="lead">${esc(c.n)} · ${esc(o.job)}에 맞춰 골랐어요. 빼고 싶은 건 눌러서 꺼 두세요.</p>
      ${G.map((g,gi)=>`<div class="kwg"><h5>${g[0]} <small>${esc(g[1])}</small></h5><div class="chips">${K.filter(k=>k.g===g[0]).map(k=>`<button class="kw g${gi} ${o.off.includes(k.t)?"":"on"}" data-kw="${esc(k.t)}">${esc(k.t)}</button>`).join("")}</div></div>`).join("")}
      <div class="kwnote"><b>키워드는 필요한 자리에서 보여요</b><p>AI가 키워드를 내 문장에 넣어 주지는 않아요. 쓰는 동안 아직 안 쓴 키워드를 옆에 띄워, 어떻게 이어 볼지 질문을 건네요.</p>
@@ -557,9 +562,9 @@ function renderOnb(){const o=O,st=o.step,el=$("#onb");
     inp.oninput=sug;inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value.trim())nx.click()};
     el.querySelectorAll(".chip.lg").forEach(b=>b.onclick=()=>{inp.value=b.dataset.j;sug();$("#obSug").innerHTML=""});
     if(!o.job)setTimeout(()=>inp.focus(),80)}
-  if(st===2){const draw=()=>{const q=o.q.trim();let L=CO.filter(c=>(!q||(c.n+c.ind+c.d).includes(q))&&(o.ind==="전체"||(o.ind==="그 외"?!/금융|IT|공공|미디어/.test(c.ind):c.ind.includes(o.ind))));
-      L=[...L.filter(c=>c.hire),...L.filter(c=>!c.hire)];
-      $("#obCos").innerHTML=L.length?L.map(c=>{const i=o.cos.indexOf(c.id);return `<button class="co ${i>=0?"on":""}" data-co="${c.id}"><span class="logo" style="background:linear-gradient(135deg,${c.c[0]},#fff);color:${c.c[1]}">${esc(c.n[0])}</span><span class="ord">${i+1}</span><b>${esc(c.n)}</b><small>${esc(c.ind)} · ${esc(c.d)}</small><em class="${c.hire?"":"g"}">${c.hire?`${esc(o.job)} 뽑는 중`:"상시 지원"}</em></button>`}).join(""):`<p class="nores">‘${esc(q)}’에 맞는 회사가 없어요</p>`;
+  if(st===2){const draw=()=>{const q=o.q.trim();let L=CO.filter(c=>(!q||(c.n+c.ind+c.d).includes(q))&&(o.ind==="전체"||(o.ind==="그 외"?!/세무|법률|금융|IT|공공|예술/.test(c.ind):o.ind==="세무·법률"?/세무|법률/.test(c.ind):c.ind.includes(o.ind))));
+      const rank=c=>(fitJob(c,o.job)?0:2)+(c.hire?0:1);L=L.slice().sort((a,b)=>rank(a)-rank(b));
+      $("#obCos").innerHTML=L.length?L.map(c=>{const i=o.cos.indexOf(c.id);return `<button class="co ${i>=0?"on":""}" data-co="${c.id}"><span class="logo" style="background:linear-gradient(135deg,${c.c[0]},#fff);color:${c.c[1]}">${esc(c.n[0])}</span><span class="ord">${i+1}</span><b>${esc(c.n)}</b><small>${esc(c.ind)} · ${esc(c.d)}</small><em class="${c.hire?"":"g"}">${c.hire?(fitJob(c,o.job)?`${esc(o.job)} 뽑는 중`:"지금 채용 중"):"상시 지원"}</em></button>`}).join(""):`<p class="nores">‘${esc(q)}’에 맞는 회사가 없어요</p>`;
       $("#obCnt").textContent=`고른 회사 ${o.cos.length} / 3`;nx.disabled=!o.cos.length;
       $("#obCos").querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>{const id=b.dataset.co,i=o.cos.indexOf(id);if(i>=0)o.cos.splice(i,1);else if(o.cos.length>=3){toast("회사는 3곳까지 고를 수 있어요");return}else o.cos.push(id);draw()})};
     $("#obQ").oninput=e=>{o.q=e.target.value;draw()};
@@ -677,7 +682,7 @@ async function paintFeed(typing){
   R.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>insertAfter(+b.dataset.c,CITE));
 }
 function fbText(S2,G,i,r){const t=S2[i].t,cl=t.match(CLAIM),e=emoOf(t),gA=G.some(g=>g.after===i),gB=G.some(g=>g.after===i-1);
-  if(r==="lead"){const miss=myKW().find(k=>k.g==="인재상"&&!k.k.test(S.text));if(miss&&i===S2.length-1&&!isQ(t))return `${coName()}가 찾는 ‘${miss.t}’와 이어지는 한 줄이 있으면, 이 글이 왜 ${coName()} 지원 동기인지 또렷해져요.`}
+  if(r==="lead"){const miss=myKW().find(k=>k.g==="인재상"&&!k.k.test(S.text));if(miss&&i===S2.length-1&&!isQ(t))return `${jo(coName(),"이","가")} 찾는 ‘${miss.t}’와 이어지는 한 줄이 있으면, 이 글이 왜 ${coName()} 지원 동기인지 또렷해져요.`}
   if(r==="lead")return isQ(t)?"질문으로 끝나요. 자소서에서는 내 답을 한 줄 덧붙이면 훨씬 힘이 생겨요.":i===0?"첫 문장에서 이슈를 분명히 꺼냈어요. 다음 문장에서 내 입장이 보이면 좋아요.":"이 문장이 ‘사회 이슈에 대한 내 생각’과 어떻게 이어지는지 한 번 더 짚어 주면 좋아요.";
   if(r==="researcher")return EVID.test(t)?"숫자와 출처가 있어 믿음이 가요. 어느 기사에서 왔는지 문장 안에 밝혀 두면 더 좋아요.":cl?`‘${cl[0]}’라고 말할 근거가 아직 없어요. 읽은 기사에서 한 줄 가져와 볼까요?`:"사실을 담은 문장이에요. 금융 · 제도 쪽 기사와 이어 보면 생각이 넓어져요.";
   if(r==="pd")return gA?"여기서 다음 컷으로 넘어갈 이유가 비어 있어요. 읽는 사람이 이 컷에서 멈춰요.":gB?"앞 컷에서 바로 넘어오기엔 장면이 튀어요. 사이에 한 장면이 더 필요해요.":"앞뒤 컷이 자연스럽게 이어져요. 읽는 흐름이 좋아요.";
