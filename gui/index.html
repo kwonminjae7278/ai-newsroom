@@ -406,6 +406,54 @@ h3+.meta{margin-top:4px}
 .ask{width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1E1E26,#2E3040);color:#fff;border-radius:30px;padding:10px 20px 10px 10px;margin-top:16px}
 .ask svg{background:linear-gradient(135deg,#5A8EFF,#8B6CF2);border-radius:50%;padding:10px;width:42px;height:42px;flex:none}.ask b{font-size:16px}.ask small{margin-left:auto;color:#A9ACB8;font-size:13px}
 .pctl .sk{font-size:14px;font-weight:800;color:#333;border:2px solid #333;width:42px;height:42px}
+
+/* 온보딩 분석 인터랙션 */
+.an{grid-template-columns:1fr!important;max-width:640px;margin-left:auto;margin-right:auto}
+.an .acard{animation:up .55s cubic-bezier(.2,.8,.2,1) both}.an .acard:nth-child(2){animation-delay:.12s}.an .acard:nth-child(3){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.anl{display:flex;flex-direction:column;align-items:center;padding-top:30px}
+.radar{position:relative;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#fff 0,#F1F5FF 60%,#E6ECFF 100%);box-shadow:inset 0 0 0 1px #DCE4F7}
+.radar i{position:absolute;inset:0;border-radius:50%;border:1.5px solid #8FB0F7;opacity:0;animation:pulse 2.4s ease-out infinite}
+.radar .rp2{animation-delay:.8s}.radar .rp3{animation-delay:1.6s}
+@keyframes pulse{0%{transform:scale(.45);opacity:.8}100%{transform:scale(1.15);opacity:0}}
+.radar .sweep{position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,rgba(61,123,247,.28),rgba(124,108,242,.05) 25%,transparent 30%);animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.radar .core{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:28px;display:grid;place-items:center;font-size:36px;font-weight:800;box-shadow:0 14px 30px rgba(40,70,160,.2);animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.anh{text-align:center;margin-top:8px}.anh em{font-style:normal;background:linear-gradient(90deg,#3D7BF7,#7C6CF2,#3D7BF7);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.8s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.floats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;min-height:36px}
+.floats span{height:34px;padding:0 14px;border-radius:17px;background:#fff;box-shadow:0 4px 14px rgba(30,50,120,.1);font-size:14px;font-weight:700;color:var(--blueTx);display:inline-flex;align-items:center;opacity:0;animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.steps{list-style:none;width:100%;max-width:460px;margin-top:22px;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:center;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05);opacity:.35;animation:lit .4s ease both;animation-delay:var(--d)}
+.steps li small{grid-column:2;font-size:12.5px;color:var(--sub);margin-top:2px}.steps li b{font-size:15px}
+.steps .ck{grid-row:span 2;width:24px;height:24px;border-radius:50%;border:2.5px solid #D5DCEB;border-top-color:var(--blue);animation:spin .8s linear infinite,done .3s ease forwards;animation-delay:0s,calc(var(--d) + .65s)}
+@keyframes lit{to{opacity:1}}
+@keyframes done{to{border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat;transform:rotate(0)}}
+.anbar{width:100%;max-width:460px;height:6px;border-radius:3px;background:#E6EBF5;margin-top:22px;overflow:hidden}.anbar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#3D7BF7,#7C6CF2);animation:fill 3.2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes fill{to{width:100%}}
+/* 제목 · 설명 사이 간격 */
+.iss div{padding:12px 14px}.iss p{margin-top:6px;line-height:1.5}
+.vals p{margin-top:5px}
+.arow small+b{margin-top:5px}.rep small+b{margin-top:5px}
+.tk small{margin-top:4px}
+.ln p{margin-top:8px}
+.scn b{margin-top:4px}
+.tip p{margin-top:8px}
+.kwnote p{margin-top:8px;line-height:1.55}
+.acard h5+*{margin-top:12px}
+.arow img.th{width:52px;height:52px;border-radius:12px;flex:none}
+.mcx{color:#7C6CF2}
+/* 웨이브폼 플레이어 */
+.wave{position:relative;cursor:pointer}
+.wave i{transition:background .25s,transform .25s;transform-origin:center}
+.wave i.on{background:linear-gradient(180deg,#8B6CF2,#5A8EFF)}
+.wave:hover i{opacity:.85}
+.wave.live i.on{animation:eq 1s ease-in-out infinite;animation-delay:calc(var(--i) * -37ms)}
+@keyframes eq{50%{transform:scaleY(.55)}}
+.wave .ph{position:absolute;top:2px;bottom:2px;width:2px;border-radius:1px;background:#191919;transform:translateX(-1px);transition:left .4s cubic-bezier(.2,.8,.2,1)}
+.ln{transition:background .3s,border-color .3s,transform .3s}.ln.on{transform:translateX(4px)}
+.pctl .play{transition:transform .15s}.pctl .play:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -496,7 +544,7 @@ function podView(S2,G){const L=podScript(S2,G),cur=Math.min(S.pIdx||0,L.length-1
   const name={A:"민지",B:"준호"};const bars=Array.from({length:46},(_,i)=>6+Math.round(Math.abs(Math.sin(i*1.7)*18+Math.cos(i*.6)*8)));
   return `<div class="fade pdw"><span class="guide">${ic("spark","#6A6FF0",16)} 두 진행자가 내 글을 이야기해요</span>
   <div class="card ep"><div class="cover">${ic("users","#fff",34)}</div><div><span class="kc in" style="height:26px">AI 진행자 2명</span><b>${esc(S2[S2.length-1]?S2[S2.length-1].t.slice(0,24):"내 글")}${S2.length&&S2[S2.length-1].t.length>24?"…":""}</b><small>내 글 ${S2.length}문장 · ${Math.floor(dur/60)}분 ${String(dur%60).padStart(2,"0")}초</small></div></div>
-  <div class="wave">${bars.map((h,i)=>`<i style="height:${h}px" class="${i/bars.length<(cur+1)/L.length?"on":""}"></i>`).join("")}</div>
+  <div class="wave ${S.pPlay?"live":""}" id="wv">${bars.map((h,i)=>`<i style="height:${h}px;--i:${i}" class="${i/bars.length<(cur+1)/L.length?"on":""}"></i>`).join("")}<span class="ph" style="left:${(cur+1)/L.length*100}%"></span></div>
   <div class="ptime"><span>${Math.floor(cur*dur/L.length/60)}:${String(Math.round(cur*dur/L.length)%60).padStart(2,"0")}</span><span>${Math.floor(dur/60)}:${String(dur%60).padStart(2,"0")}</span></div>
   <div class="pctl"><span>1.0x</span><button id="pb" class="sk">−15</button><button class="play" id="pp">${S.pPlay?'<i></i><i></i>':ic("play","#fff",28,"#fff")}</button><button id="pf" class="sk">+15</button><span>${ic("tree","#555",22)}</span></div>
   <h4 class="sct">대본 <small>진행자의 말이 내 문장과 이어져요</small></h4>
@@ -506,6 +554,7 @@ let podT=null;
 function bindPod(S2){const L=podScript(S2,gapsOf(S2));const step=d=>{S.pIdx=Math.max(0,Math.min(L.length-1,(S.pIdx||0)+d));paintFeed()};
   $("#pb").onclick=()=>step(-1);$("#pf").onclick=()=>step(1);
   $("#pp").onclick=()=>{S.pPlay=!S.pPlay;clearInterval(podT);if(S.pPlay)podT=setInterval(()=>{if(S.view!=="webtoon"||S.tab!=="podcast"){clearInterval(podT);S.pPlay=false;return}if((S.pIdx||0)>=L.length-1){S.pPlay=false;clearInterval(podT)}step(1)},2200);paintFeed()};
+  $("#wv").onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;S.pIdx=Math.max(0,Math.min(L.length-1,Math.floor(f*L.length)));paintFeed()};
   $("#R").querySelector(".ask").onclick=()=>toast("말로 물어보면 진행자가 그 대목부터 다시 이야기해요 (실시간 음성)");
   const on=$("#R").querySelector(".ln.on");on&&S.pIdx&&on.scrollIntoView({block:"nearest",behavior:"smooth"})}
 
@@ -550,6 +599,10 @@ function home(){
   <div class="hsec"><h3>${esc((S.prof&&S.prof.job)||"세무사")} 준비 · 맞춤 기사</h3><p class="meta">고른 직무와 회사에 맞춰 골랐어요</p>
   <div class="chips" style="margin-top:12px"><span class="chip on">세무·회계</span><span class="chip">시험 제도</span><span class="chip">AI·윤리</span></div>
   <div class="alist">${[["뉴시스 · 금융","취업 학원비 5년 새 20% 올라","금융면","#E3EDFF","#3D7BF7"],["매일경제 · 경제","AI 세무 도구, 세무사 일자리 바꿀까","경제면","#DDF5F1","#0E9F8E"],["동아일보 · 정치","국가자격시험 부정행위 대책 나온다","정치면","#EEE9FF","#7C6CF2"],["한국경제 · 경제","세무법인, 신입에게 원하는 세 가지","경제면","#FFF1E4","#E8833A"]].map((a,i)=>`<button class="arow" data-i="${i+3}"><span class="th" style="background:${a[3]};color:${a[4]}">${ic("doc",a[4],22)}</span><span><small>${a[0]}</small><b>${esc(a[1])}</b><em style="color:${a[4]}">${a[2]}</em></span></button>`).join("")}</div></div>
+  <div class="hsec"><h3>팔로우한 싱크탱크의 새 보도</h3><p class="meta">용민 신문 · 민수 기자가 오늘 낸 해설</p>
+  <div class="alist">${[["용민 신문 · 사회","‘정직한 수험생’은 어떻게 보호받나","웹툰","s3"],["민수 기자 · 금융","자격증 학원비, 숫자로 다시 보기","숏츠","s2"],["용민 신문 · 교육","시험장 감독, 사람이 할까 AI가 할까","팟캐스트","s1"]].map((a,i)=>`<button class="arow" data-i="${i+3}"><img class="th" src="${ART}${a[3]}.webp" alt="" style="object-fit:cover"><span><small>${a[0]}</small><b>${esc(a[1])}</b><em class="mcx">${a[2]}</em></span></button>`).join("")}</div></div>
+  <div class="hsec"><h3>다른 면에서 많이 읽는 기사</h3><p class="meta">평소 안 보던 면의 기사도 함께 읽어 봐요</p>
+  <div class="wgrid">${[["s2","정치","국가자격시험 감독 강화법 발의"],["s3","IT","시험장 AI 탐지, 어디까지 왔나"],["s1","경제","청년 자격증 지출, 소득의 몇 %?"],["s3","문화","‘공정’을 다룬 웹툰이 뜨는 이유"]].map((a,i)=>`<button class="wcard" data-i="${(i%3)+3}"><div class="im"><img src="${ART}${a[0]}.webp" alt=""><span class="chip on">${a[1]}</span></div><b>${esc(a[2])}</b></button>`).join("")}</div></div>
   <div class="hsec"><h3>내 글이 이어진 기록</h3><p class="meta">최근에 쓰고 번역해 본 글</p>
   <div class="mylog"><div><b>정직한 사람이 손해 보는 시험이라면</b><small>웹툰 · 4문장 · 끊긴 곳 1 → 0</small></div><button class="pillbtn blue" id="goW">이어 쓰기 ${ic("right","#3D7BF7",14)}</button></div></div>`;
   L.querySelectorAll(".ncard,.wcard,.arow").forEach(b=>b.onclick=()=>{S.art=Math.min(+b.dataset.i,NEWS.length-1);home()});$("#goW")&&($("#goW").onclick=()=>go("webtoon"));
@@ -725,13 +778,17 @@ function renderOnb(){const o=O,st=o.step,el=$("#onb");
      <label class="inp sm">${ic("search","#8B8F97",20)}<input id="obQ" placeholder="회사 이름이나 업종으로 찾기" value="${esc(o.q)}" autocomplete="off"></label>
      <div class="chips" style="margin-top:14px;gap:8px">${IND.map(x=>`<button class="chip md ${o.ind===x?"on":""}" data-ind="${x}">${x}</button>`).join("")}</div><div class="cos" id="obCos"></div>`;
     foot=`<span class="cnt" id="obCnt"></span><button class="cta" id="obNext">다음</button>`}
-  if(st===3){const c=coOf(o.cos[o.tab]),sats=[["인재상",c.vals[0][0],"#3D7BF7",-90],["사업",c.d.split(" · ")[0],"#7C6CF2",0],["요즘 이슈",c.issue[0][0],"#0E9F8E",90],["글 톤",c.tone<.4?"담백형":c.tone>.6?"표현형":"균형형","#F08A00",180]];
+  if(st===3&&o.anl){const c=coOf(o.cos[0]);
+    body=`<div class="anl"><div class="radar"><i class="rp1"></i><i class="rp2"></i><i class="rp3"></i><div class="sweep"></div><div class="core" style="background:linear-gradient(135deg,${c.c[0]},#fff);color:${c.c[1]}">${esc(c.n[0])}</div></div>
+     <span class="step" style="margin-top:26px">회사 특성 분석</span><h2 class="anh">${esc(c.n)}의 <em>인재상</em>을 분석하고 있어요</h2><p class="lead" style="text-align:center">${esc(o.job)} 직무 · 고른 회사 ${o.cos.length}곳을 바탕으로 읽고 있어요</p>
+     <div class="floats">${c.vals.map((v,i)=>`<span style="animation-delay:${.5+i*.45}s">${esc(v[0])}</span>`).join("")}<span style="animation-delay:1.9s">${esc(c.issue[0][0])}</span></div>
+     <ul class="steps">${[["채용 공고 읽는 중",`${esc(c.n)} 공고 · 직무 설명`],["회사 소개 살펴보는 중","사업 · 일하는 방식"],["최근 기사 3편 읽는 중","요즘 마주한 이슈"],["인재상 정리하는 중","글의 방향 · 좋아하는 톤"]].map((x,i)=>`<li style="--d:${i*.7}s"><span class="ck"></span><b>${x[0]}</b><small>${x[1]}</small></li>`).join("")}</ul>
+     <div class="anbar"><i></i></div></div>`;
+    foot=`<button class="cta" disabled>인재상 분석 중…</button>`}
+  else if(st===3){const c=coOf(o.cos[o.tab]),sats=[["인재상",c.vals[0][0],"#3D7BF7",-90],["사업",c.d.split(" · ")[0],"#7C6CF2",0],["요즘 이슈",c.issue[0][0],"#0E9F8E",90],["글 톤",c.tone<.4?"담백형":c.tone>.6?"표현형":"균형형","#F08A00",180]];
     body=`<span class="step">회사 특성 분석</span><h2>${esc(jo(c.n,"은","는"))} 이런 회사예요</h2><p class="lead">채용 공고 · 회사 소개 · 최근 기사를 바탕으로 정리했어요. 이 회사에 맞는 글의 방향을 잡을 때 써요.</p>
      ${o.cos.length>1?`<div class="chips" style="margin-top:16px;gap:8px">${o.cos.map((id,i)=>`<button class="chip md ${i===o.tab?"on":""}" data-tab="${i}">${esc(coOf(id).n)}</button>`).join("")}</div>`:""}
-     <div class="an"><div class="orb"><div class="ring" style="width:250px;height:250px"></div><div class="ring" style="width:150px;height:150px;border-style:solid;border-color:#E1E7F5"></div>
-       <div class="spin">${sats.map(s=>{const a=s[3]*Math.PI/180;return `<span class="sat" style="left:${165+Math.cos(a)*125}px;top:${165+Math.sin(a)*125}px"><i style="background:${s[2]}"></i><span><small>${s[0]}</small><br>${esc(s[1])}</span></span>`}).join("")}</div>
-       <div class="core" style="background:linear-gradient(135deg,${c.c[0]},#fff);color:${c.c[1]}">${esc(c.n[0])}</div><p class="cap2">${esc(c.n)} · ${esc(c.ind)}</p></div>
-     <div class="acol"><div class="acard"><h5>인재상</h5><div class="vals">${c.vals.map((v,i)=>`<div><span class="n">${i+1}</span><span><b>${esc(v[0])}</b><p>${esc(v[1])}</p></span></div>`).join("")}</div></div>
+     <div class="an"><div class="acol"><div class="acard"><h5>인재상</h5><div class="vals">${c.vals.map((v,i)=>`<div><span class="n">${i+1}</span><span><b>${esc(v[0])}</b><p>${esc(v[1])}</p></span></div>`).join("")}</div></div>
        <div class="acard"><h5>요즘 이 회사가 마주한 이슈</h5><div class="iss">${c.issue.map(v=>`<div><b>${esc(v[0])}</b><p>${esc(v[1])}</p></div>`).join("")}</div></div>
        <div class="acard"><h5>이 회사가 좋아하는 자소서 글 톤</h5><div class="tone"><div class="tr"><i style="left:${c.tone*100}%"></i></div><div class="lbs"><span>담백하게 · 사실 위주</span><span>표현이 살아 있게</span></div><p>${esc(c.toneTx)}</p><p class="asrc" style="margin-top:8px">같은 글도 회사마다 다르게 읽혀요 · 세무 · 법률 사무소는 담백하게, 예술 · 전시 · 마케팅은 표현이 살아 있게</p></div></div></div></div>
      <p class="asrc">${esc(c.n)}의 사업: ${esc(c.biz)}</p>`;
@@ -744,7 +801,7 @@ function renderOnb(){const o=O,st=o.step,el=$("#onb");
     foot=`<button class="cta" id="obNext">이 키워드로 시작하기 ${ic("right","#fff",18)}</button>`}
   el.innerHTML=head+`<div class="obb" id="obb">${body}</div><div class="obf">${foot}</div>`;
   $("#obBk").onclick=()=>{if(o.step>1){o.step--;renderOnb()}else if(S.prof)closeOnb()};
-  const nx=$("#obNext");
+  const nx=$("#obNext")||document.createElement("button");
   if(st===1){const inp=$("#obJob");const sug=()=>{const v=inp.value.trim();o.job=v;nx.disabled=!v;
       const L=v?JOBS.filter(j=>j.includes(v)&&j!==v).slice(0,4):[];const m=j=>esc(j).replace(esc(v),`<mark>${esc(v)}</mark>`);
       $("#obSug").innerHTML=v&&(L.length||!JOBS.includes(v))?`<div class="sug">${L.map(j=>`<button data-j="${esc(j)}"><span>${m(j)}</span><small>직무</small></button>`).join("")}${JOBS.includes(v)?"":`<button data-j="${esc(v)}">‘${esc(v)}’ 그대로 쓰기<small>직접 입력</small></button>`}</div>`:"";
@@ -763,6 +820,7 @@ function renderOnb(){const o=O,st=o.step,el=$("#onb");
   if(st===3)el.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{o.tab=+b.dataset.tab;renderOnb()});
   if(st===4)el.querySelectorAll("[data-kw]").forEach(b=>b.onclick=()=>{const t=b.dataset.kw,i=o.off.indexOf(t);if(i>=0)o.off.splice(i,1);else o.off.push(t);b.classList.toggle("on",i>=0)});
   nx.onclick=()=>{if(nx.disabled)return;if(st===1&&o.job!==(S.prof&&S.prof.job))o.off=[];if(st===3)o.tab=0;
+    if(st===2){o.step=3;o.anl=true;renderOnb();clearTimeout(O.anT);O.anT=setTimeout(()=>{if(O.step===3){O.anl=false;renderOnb()}},3300);return}
     if(st<4){o.step++;renderOnb();return}
     S.prof={job:o.job.trim(),cos:o.cos,off:o.off};store.set("gui.prof",JSON.stringify(S.prof));closeOnb();profChip();go(S.view==="home"?"home":S.view);toast(`이제 글을 쓸 때 ${coName()} 키워드가 함께 보여요`)}}
 
