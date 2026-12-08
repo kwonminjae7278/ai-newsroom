@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 AI 싱크탱크 · GUI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#191919;--text:#333;--sub:#8B8F97;--line:#ECEDEF;--gray:#F2F3F5;--pane:#F4F6FA;--blue:#3D7BF7;--blueBg:#EEF3FF;--blueTx:#3B6FE0;--violet:#7C6CF2;--amber:#F08A00;--amberBg:#FFF6E8;--track:#E3E5E8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:#1B1B1B;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+#stage{position:fixed;inset:0}
+#dev{width:900px;height:1080px;border-radius:44px;background:#111;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.45);position:absolute;left:50%;top:50%;transform-origin:center center}
+#scr{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#C7DAFF 0,#DCE7FF 70px,#F3F0FF 140px,#fff 175px,#fff 100%)}
+/* 상단 */
+.sb{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:15px;font-weight:600}
+.sb i{display:inline-flex;gap:6px;align-items:center}
+.top{height:116px;display:grid;grid-template-columns:450px 1fr;border-bottom:1px solid rgba(0,0,0,.06)}
+.top .l{padding:22px 0 0 30px;font-size:25px;font-weight:700;letter-spacing:-.3px}
+.top .r{position:relative;padding:0 22px;border-left:1px solid rgba(0,0,0,.05)}
+.bell{position:absolute;right:26px;top:18px;width:30px;height:30px}
+.tabs{position:absolute;left:26px;bottom:0;display:flex;gap:30px}
+.tabs button{font-size:19px;font-weight:500;color:var(--sub);padding:0 2px 14px;position:relative}
+.tabs button.on{color:var(--ink);font-weight:700}
+.tabs button.on:after{content:"";position:absolute;left:-2px;right:-2px;bottom:0;height:3px;border-radius:2px;background:var(--ink)}
+.rtop{position:absolute;left:22px;right:22px;bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.pillbtn{height:38px;padding:0 16px;border-radius:19px;border:1px solid #D5D8DD;background:#fff;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.pillbtn.blue{border:1.5px solid var(--blue);color:var(--blue)}
+.icobtn{width:38px;height:38px;display:grid;place-items:center;border-radius:12px}
+/* 본문 */
+.body{position:absolute;top:156px;left:0;right:0;bottom:0;display:grid;grid-template-columns:96px 354px 1fr}
+.rail{background:#fff;border-right:1px solid var(--line);padding-top:26px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.rail button{width:72px;height:80px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500;color:var(--sub)}
+.rail button svg{width:30px;height:30px;stroke:#A3A7AE}
+.rail button.on{background:linear-gradient(180deg,#E6EEFF,#EFEAFF);color:var(--blue);font-weight:700}
+.rail button.on svg{stroke:var(--blue)}
+.pane{position:relative;overflow:auto;background:var(--pane);scrollbar-width:none}
+.pane::-webkit-scrollbar{display:none}
+.pane.white{background:#fff}
+.lp{padding:20px 18px 110px}
+.rp{border-left:1px solid var(--line);padding:16px 18px 120px}
+h3{font-size:21px;font-weight:700;letter-spacing:-.3px}
+.meta{font-size:13.5px;color:var(--sub);font-weight:500;margin-top:4px}
+.card{background:#fff;border-radius:18px;box-shadow:0 3px 14px rgba(0,0,0,.06)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 14px;border-radius:16px;background:var(--gray);font-size:14px;font-weight:500;color:var(--text);display:inline-flex;align-items:center}
+.chip.on{background:var(--ink);color:#fff;font-weight:700}
+.chip.blue{background:var(--blueBg);color:var(--blueTx)}
+/* 홈 */
+.hrow{display:flex;gap:10px;overflow-x:auto;margin:14px -18px 0;padding:4px 18px 10px;scrollbar-width:none}
+.hrow::-webkit-scrollbar{display:none}
+.ncard{flex:none;width:150px;height:170px;border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;box-shadow:0 3px 12px rgba(0,0,0,.06);transition:transform .15s}
+.ncard:hover{transform:translateY(-2px)}
+.ncard small{font-size:12px;color:var(--sub);font-weight:500}
+.ncard b{font-size:15.5px;line-height:1.4;font-weight:600;margin-top:8px;color:var(--ink)}
+.ncard.on{outline:2.5px solid var(--blue);outline-offset:-2.5px}
+.ncard.on small{color:var(--blueTx)}
+.g0{background:linear-gradient(135deg,#E3EDFF,#F1F6FF)}.g1{background:linear-gradient(135deg,#EEE9FF,#F7F4FF)}.g2{background:linear-gradient(135deg,#DDF5F1,#F1FBF9)}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.wcard{text-align:left}
+.wcard .im{position:relative;height:190px;border-radius:16px;overflow:hidden;background:#dfe3ea}
+.wcard img{width:100%;height:100%;object-fit:cover;display:block}
+.wcard .im .chip{position:absolute;left:8px;top:8px;height:24px;font-size:12px;padding:0 10px}
+.wcard b{display:block;font-size:15px;font-weight:600;line-height:1.4;margin-top:8px}
+.empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--sub);font-size:16px;line-height:1.6}
+/* 기사 */
+.hero{position:relative;height:230px;border-radius:18px;overflow:hidden;margin-top:12px}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(11,20,48,.6))}
+.hero span{position:absolute;left:14px;bottom:14px;z-index:1;height:32px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.25);color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(6px)}
+.atitle{font-size:25px;font-weight:700;line-height:1.4;letter-spacing:-.4px;margin-top:6px}
+.abody{font-size:17px;line-height:1.7;color:var(--text);margin-top:14px}
+.mark{display:inline;background:var(--blueBg);color:var(--blueTx);font-weight:600;border-radius:6px;padding:2px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cta{width:100%;height:48px;border-radius:24px;background:linear-gradient(135deg,#5A8EFF,#2F6BF0);color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px rgba(61,123,247,.3)}
+.cta.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue);box-shadow:none}
+.story{border-radius:14px;padding:12px 14px;margin-top:10px}
+.story small{display:inline-flex;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;align-items:center}
+.story p{font-size:15.5px;margin-top:8px;font-weight:500}
+.story.k{background:var(--gray)}.story.k small{background:#fff;color:var(--text)}
+.story.n{background:var(--blueBg)}.story.n small{background:#fff;color:var(--blueTx)}.story.n p{color:var(--blueTx);font-weight:700}
+/* 시트 */
+.sheet{position:absolute;left:450px;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.1);padding:12px 18px 24px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:5}
+.sheet.open{transform:none}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#D9DCE1;margin:0 auto 12px}
+.sheet h4{font-size:19px;font-weight:700}
+.next{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.next button{text-align:left;border-radius:14px;border:1px solid var(--line);padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.04);background:#fff}
+.next button.on{border:2px solid var(--blue)}
+.next .th{height:70px;border-radius:10px;margin:8px 0;display:grid;place-items:center}
+.next b{display:block;font-size:14px;line-height:1.4;font-weight:600;min-height:40px}
+.next em{display:block;font-style:normal;font-size:12.5px;color:var(--blueTx);font-weight:600;margin-top:6px}
+/* 쓰기 */
+.mhero{position:relative;border-radius:20px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,#4C86FA,#7C6CF2);box-shadow:0 10px 22px rgba(64,90,230,.25)}
+.mhero small{display:inline-flex;height:26px;padding:0 11px;border-radius:13px;background:rgba(255,255,255,.22);font-size:12.5px;font-weight:600;align-items:center}
+.mhero h3{color:#fff;font-size:26px;margin-top:10px}
+.mhero p{font-size:14px;opacity:.9;margin-top:4px;font-weight:500}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.btns button{height:44px;border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.06);font-size:15px;font-weight:600}
+.editor{padding:16px}
+.editor textarea{width:100%;min-height:380px;border:0;outline:0;resize:none;font:inherit;font-size:17px;line-height:1.75;color:var(--ink);background:transparent}
+.editor .cnt{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.toggle{position:absolute;left:18px;right:18px;bottom:18px;height:60px;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:15.5px;font-weight:600}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--blue);position:relative;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:23px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:.2s}
+.sw.off{background:#C9CDD4}.sw.off:after{left:3px}
+.q{margin-top:16px}
+.q small{font-size:13px;color:var(--sub);font-weight:500}
+.q .chips{margin-top:8px}
+.qhint{margin-top:10px;font-size:14px;color:var(--blueTx);background:var(--blueBg);border-radius:12px;padding:10px 12px;display:none}
+/* 웹툰 피드 */
+.guide{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:linear-gradient(90deg,#E6EEFF,#F0EBFF);color:#4C5BD9;font-size:13.5px;font-weight:600}
+.post{background:#fff;border-radius:18px;box-shadow:0 3px 14px rgba(0,0,0,.06);padding:14px;margin-top:12px;transition:box-shadow .2s}
+.post.new{outline:2.5px solid var(--blue);outline-offset:-2.5px}
+.ph{display:flex;align-items:center;gap:10px}
+.av{width:40px;height:40px;border-radius:15px;padding:2px;background:linear-gradient(135deg,#4C86FA,#7C6CF2)}
+.av i{display:block;width:100%;height:100%;border-radius:13px;border:2px solid #fff;background:#EEF3FF center/cover}
+.ph b{font-size:16px}.ph small{display:block;font-size:13px;color:var(--sub);font-weight:500}
+.ph small.ing{color:var(--blueTx)}
+.pim{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;aspect-ratio:3/2;background:#F2F3F5}
+.pim img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s}
+.pim img.ok{opacity:1}
+.bub{position:absolute;left:12px;top:12px;max-width:66%;background:#fff;border-radius:10px;padding:8px 11px;font-size:13.5px;font-weight:700;line-height:1.4;color:#111;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#F2F3F5}
+.load b{font-size:38px;font-weight:700;letter-spacing:-1px}
+.load p{font-size:14px;color:var(--sub);font-weight:500;margin-top:2px}
+.bar{width:230px;height:7px;border-radius:4px;background:var(--track);margin:14px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#5A8EFF,#7C6CF2);transition:width .2s}
+.cap{font-size:15.5px;line-height:1.6;color:var(--text);margin-top:10px}
+.pf{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--sub);font-weight:500}
+.pf .ok{color:var(--blueTx)}
+.react{display:flex;align-items:center;gap:6px;color:var(--blueTx);font-weight:700}
+.react i{width:18px;height:18px;border-radius:50%;border:1.5px solid #fff;margin-left:-8px}
+.react i:first-child{margin-left:0}
+.gap{margin-top:12px;border-radius:18px;border:1.5px dashed var(--amber);background:var(--amberBg);padding:16px}
+.gap b{font-size:18px;color:#B45F00}
+.gap p{font-size:14.5px;color:#8A4B00;margin-top:6px;line-height:1.55}
+.gap .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.gap .acts button{height:40px;padding:0 16px;border-radius:20px;font-size:14px;font-weight:600}
+.gap .acts .p{background:linear-gradient(135deg,#5A8EFF,#2F6BF0);color:#fff}
+.gap .acts .s{background:#fff;border:1px solid #D5D8DD}
+.solved{margin-top:12px;border-radius:16px;background:linear-gradient(90deg,#E6EEFF,#F0EBFF);padding:14px 16px;font-size:15.5px;font-weight:700;color:var(--blueTx);display:flex;align-items:center;gap:8px}
+.arrive{position:absolute;right:120px;bottom:28px;height:44px;padding:0 18px;border-radius:22px;background:#2068F8;color:#fff;font-size:15px;font-weight:700;display:none;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(32,104,248,.35);z-index:4}
+.arrive.show{display:inline-flex}
+.hist{margin-top:14px;border-radius:16px;padding:12px 14px;font-size:14px;color:var(--text)}
+.hist b{color:var(--ink)}
+.tabpane{display:none}.tabpane.on{display:block}
+.soon{margin-top:16px;text-align:center;color:var(--sub);font-size:15px;line-height:1.7;padding:40px 10px}
+.soon a{color:var(--blue);font-weight:700}
+.toast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,20px);opacity:0;background:rgba(25,25,25,.9);color:#fff;padding:12px 20px;border-radius:22px;font-size:15px;transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+.fade{animation:fd .35s ease}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="dev"><div id="scr">
+  <div class="sb"><span>10:22</span><i><svg width="18" height="14" viewBox="0 0 18 14"><path d="M9 13 0 3.5a13 13 0 0 1 18 0z" fill="#111"/></svg><svg width="16" height="14" viewBox="0 0 16 14"><path d="M16 0v14H0z" fill="#111"/></svg><svg width="10" height="16" viewBox="0 0 10 16"><rect width="10" height="16" rx="2" fill="#111"/></svg></i></div>
+  <div class="top">
+    <div class="l">나만의 AI 싱크탱크</div>
+    <div class="r" id="topR"></div>
+  </div>
+  <div class="body">
+    <nav class="rail" id="rail"></nav>
+    <section class="pane lp" id="L"></section>
+    <section class="pane rp" id="R"></section>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <button class="arrive" id="arrive"></button>
+</div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ART="../studio/art/";
+const SAMPLE="세무사 수석이 AI로 부정행위를 했다고 자백했다. 가장 허탈한 건 정직하게 준비한 수험생이다. 정직한 사람이 손해 보는 시험이라면, 공정은 누구를 위한 걸까.";
+const CITE="뉴시스에 따르면 취업 학원비는 5년새 20% 올랐다.";
+const PRE={"세무사 수석이 AI로 부정행위를 했다고 자백했다.":ART+"s1.webp","가장 허탈한 건 정직하게 준비한 수험생이다.":ART+"s2.webp","정직한 사람이 손해 보는 시험이라면, 공정은 누구를 위한 걸까.":ART+"s3.webp"};
+const ART_EP="https://thinktank-live.kwonminjae098.workers.dev/image";
+const ICON={home:'<path d="M3.5 10.5 12 3.5l8.5 7V19.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c.8-3.4 3.3-5.3 6.2-5.3s5.4 1.9 6.2 5.3"/><circle cx="17" cy="9.5" r="2.5"/><path d="M17.6 14.8c2 .4 3.3 2 3.7 4.4"/>',gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/>',back:'<path d="M15 5l-7 7 7 7"/>',open:'<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',right:'<path d="M5 12h14M13 6l6 6-6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',spark:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/>',heart:'<path d="M12 19.5s-7.5-4.4-7.5-9.6A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5c0 5.2-7.5 9.6-7.5 9.6z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',doc:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 16h6"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+const ic=(n,c="currentColor",sz=20,fill="none")=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800)};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ── 화면 맞춤 ── */
+function fit(){const d=$("#dev"),s=Math.min(innerWidth/(900+40),innerHeight/(1080+40));d.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();
+
+/* ── 상태 ── */
+const S={view:"home",art:null,tab:"webtoon",text:store.get("gui.text")||SAMPLE,first:null,live:true,seenGap:false};
+const NEWS=[{src:"서울신문 · 사회",t:"“AI로 부정행위 했다” 세무사 수석 합격자 자백"},{src:"연합뉴스 · 사회",t:"취업 준비 비용, 20대 부담 가장 커"},{src:"한겨레 · 교육",t:"시험장 AI 커닝, 막을 방법 있나"}];
+const NEXT=[["금융","취업 학원비 5년 새 20% 올라","준비하는 데 드는 돈","#E3EDFF","#3D7BF7"],["정치·행정","국가자격시험 부정행위 대책","시험은 공정한가","#EEE9FF","#7C6CF2"],["IT·교육","시험장 AI 커닝 막는 기술","다시 안 일어나려면","#DDF5F1","#0E9F8E"]];
+
+/* ── 왼쪽 메뉴 ── */
+function rail(){const sel=S.view==="home"?0:1;$("#rail").innerHTML=[["home","홈"],["pen","글쓰기"],["users","커뮤니티"],["gear","설정"]].map(([n,l],i)=>`<button data-i="${i}" class="${i===sel?"on":""}">${ic(n,"currentColor",30)}<span>${l}</span></button>`).join("");
+  $("#rail").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0)go("home");else if(i===1)go(S.view==="home"?"write":S.view);else toast("UT에서는 홈 · 글쓰기 화면만 보여 드려요")})}
+
+function go(v){S.view=v;closeSheet();rail();({home:home,write:write,webtoon:webtoon})[v]();$("#L").scrollTop=0;$("#R").scrollTop=0}
+
+/* ── 홈 ── */
+function home(){
+  $("#topR").innerHTML=`<span class="bell">${ic("bell","#191919",30)}</span>`+(S.art!==null?`<div class="rtop"><button class="icobtn" id="bk">${ic("back","#191919",26)}</button><button class="pillbtn" id="full">전체 보기 ${ic("open","#333",16)}</button></div>`:"");
+  const L=$("#L");L.classList.remove("white");
+  L.innerHTML=`<h3>오늘 많이 읽은 기사</h3><p class="meta">지금 가장 많이 읽히는 기사</p>
+  <div class="hrow">${NEWS.map((n,i)=>`<button class="ncard g${i} ${S.art===i?"on":""}" data-i="${i}"><small>${esc(n.src)}</small><b>${esc(n.t)}</b><span style="margin-top:auto;display:flex;justify-content:space-between">${ic("heart",S.art===i?"#3D7BF7":"#B5B9C0",18,S.art===i?"#3D7BF7":"none")}</span></button>`).join("")}</div>
+  <h3 style="margin-top:22px">민재님이 좋아할 만한 기사</h3>
+  <div class="chips" style="margin-top:12px"><span class="chip on">웹툰</span><span class="chip">숏츠</span><span class="chip">팟캐스트</span></div>
+  <div class="wgrid"><button class="wcard" data-i="0"><div class="im"><img src="${ART}s2.webp" alt=""><span class="chip on">웹툰</span></div><b>국가자격시험, 전자기기 검사 강화한다</b></button><button class="wcard" data-i="1"><div class="im"><img src="${ART}s1.webp" alt=""><span class="chip on">웹툰</span></div><b>시험 준비 비용, 20대 부담 가장 커</b></button></div>`;
+  L.querySelectorAll(".ncard,.wcard").forEach(b=>b.onclick=()=>{S.art=+b.dataset.i===0?0:+b.dataset.i;home()});
+  const R=$("#R");R.classList.add("white");
+  if(S.art===null){R.innerHTML=`<div class="empty fade"><div>${ic("doc","#B5B9C0",44)}<p style="margin-top:12px">왼쪽에서 기사를 눌러 보세요<br>목록은 그대로, 기사는 여기서 열려요</p></div></div>`;return}
+  const n=NEWS[S.art];
+  R.innerHTML=`<div class="fade"><p class="meta">${esc(n.src)} · 2시간 전</p><h2 class="atitle">${S.art===0?"“AI로 부정행위 했다” 세무사 수석 합격자, 유튜브서 자백":esc(n.t)}</h2>
+  <div class="hero"><img src="${ART}s2.webp" alt=""><span>${ic("heart","#fff",16,"#fff")} 1.2만 명 읽음</span></div>
+  <p class="abody">세무사 시험 수석 합격자가 AI로 부정행위를 했다고 유튜브에서 자수했다. 회계사 시험도 같은 방식이었다고 밝혔다. 그는 <span class="mark">성실하게 준비해 온 수험생들에게</span> <span class="mark">허탈감을 줬다며 사과했다.</span></p>
+  <div class="story n" style="margin-top:16px"><small>이 기사가 새로 보여 주는 이야기</small><p>정직하게 준비한 수험생</p></div>
+  <div style="display:grid;gap:10px;margin-top:18px"><button class="cta ghost" id="more">이 이야기, 다른 면에서 이어져요 ${ic("down","#3D7BF7",18)}</button><button class="cta" id="toWrite">이 기사로 내 생각 쓰기 ${ic("right","#fff",18)}</button></div></div>`;
+  $("#bk").onclick=()=>{S.art=null;home()};$("#full").onclick=()=>toast("AI 싱크탱크 전체 화면은 이 버튼으로 열려요");
+  $("#more").onclick=()=>openSheet("‘정직하게 준비한 수험생’ 이야기와 이어져요",true);$("#toWrite").onclick=()=>go("write");
+}
+/* ── 시트 ── */
+function openSheet(sub,cta){const sh=$("#sheet");sh.innerHTML=`<div class="grab"></div><h4>이어서 읽어 볼 기사</h4><p class="meta">${esc(sub)}</p><div class="next">${NEXT.map((x,i)=>`<button class="${i===0?"on":""}" data-i="${i}"><span class="chip ${i===0?"blue":""}" style="height:24px;font-size:12px;padding:0 9px">${x[0]}</span><div class="th" style="background:linear-gradient(135deg,${x[3]},#fff)">${ic("doc",x[4],26)}</div><b>${x[1]}</b><em>→ ${x[2]}</em></button>`).join("")}</div>${cta?`<button class="cta" id="sheetCta" style="margin-top:16px">이 기사로 내 생각 쓰기 ${ic("right","#fff",18)}</button>`:""}`;
+  if(cta)sh.querySelector("#sheetCta").onclick=()=>go("write");
+  sh.querySelectorAll(".next button").forEach(b=>b.onclick=()=>{sh.querySelectorAll(".next button").forEach(x=>x.classList.remove("on"));b.classList.add("on");toast("고른 기사가 다음 추천에 반영돼요")});
+  sh.querySelector(".grab").onclick=closeSheet;requestAnimationFrame(()=>sh.classList.add("open"))}
+function closeSheet(){$("#sheet").classList.remove("open")}
+
+/* ── 기사 옆에서 쓰기 ── */
+function write(){
+  $("#topR").innerHTML=`<span class="bell">${ic("bell","#191919",30)}</span><div class="rtop"><h3>내 글</h3><button class="pillbtn blue" id="toW">웹툰으로 보기 ${ic("right","#3D7BF7",16)}</button></div>`;
+  const L=$("#L");L.classList.remove("white");
+  L.innerHTML=`<div class="fade"><button class="meta" id="bk2" style="display:flex;align-items:center;gap:4px">${ic("back","#8B8F97",16)} 서울신문 · 사회</button>
+  <h3 style="margin-top:10px;line-height:1.4">“AI로 부정행위 했다” 세무사 수석 합격자, 유튜브서 자백</h3>
+  <p class="abody" style="font-size:15px">세무사 시험 수석 합격자가 AI로 부정행위를 했다고 자수했다.</p>
+  <div class="story k"><small>이미 아는 이야기</small><p>수석 합격자의 AI 부정행위</p></div>
+  <div class="story n"><small>새로 보이는 이야기</small><p>정직하게 준비한 수험생</p></div>
+  <button class="cta" id="more2" style="margin-top:14px;height:44px;font-size:14.5px">이 이야기, 다른 면에서 이어져요 ${ic("down","#fff",16)}</button></div>`;
+  $("#bk2").onclick=()=>go("home");$("#more2").onclick=()=>openSheet("쓰는 중에도 다른 면의 기사를 꺼내 볼 수 있어요");
+  const R=$("#R");R.classList.add("white");
+  R.innerHTML=`<div class="fade"><p class="meta">내 생각 쓰기 · 자소서 사회 이슈 문항</p><div class="editor" style="padding:6px 0"><textarea id="ta2" spellcheck="false" placeholder="기사를 읽고 든 생각을 써 보세요"></textarea><div class="cnt"><span id="c2"></span><span>AI는 내 문장을 고치지 않아요</span></div></div>
+  <div class="q"><small>막히면 눌러 보세요</small><div class="chips"><button class="chip blue" data-q="왜 그렇게 생각했나요? 기사 속 어떤 장면 때문인가요?">왜 그렇게 생각했나요?</button><button class="chip blue" data-q="내가 겪은 일 중에 이 기사와 닮은 장면이 있나요?">내 경험과 닮은 점은?</button><button class="chip blue" data-q="반대쪽 사람이라면 무엇이라고 말할까요?">반대쪽이라면?</button></div><p class="qhint" id="qh"></p></div></div>`;
+  const ta=$("#ta2");ta.value=S.text;const cnt=()=>{$("#c2").textContent=`${split(ta.value).length}문장 · ${ta.value.length}자`};cnt();
+  ta.oninput=()=>{S.text=ta.value;store.set("gui.text",S.text);cnt()};
+  R.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const h=$("#qh");h.textContent=b.dataset.q;h.style.display="block"});
+  $("#toW").onclick=()=>go("webtoon");
+}
+
+/* ── 문장 나누기 · 끊긴 곳 찾기 (기존 스튜디오 규칙) ── */
+function split(text){const out=[];let st=null;for(let i=0;i<=text.length;i++){const c=text[i];if(i===text.length||c==="\n"){if(st!==null)push(st,i);st=null;continue}if(st===null){if(/\s/.test(c))continue;st=i}
+  if(/[.!?…。]/.test(c)){let j=i+1;while(j<text.length&&/[.!?…"”’')]/.test(text[j]))j++;if(j>=text.length||/\s/.test(text[j])){push(st,j);st=null;i=j-1}}}
+  function push(a,b){const t=text.slice(a,b).trim();if(t.length>=2)out.push({t,start:a,end:b})}return out}
+const isQ=t=>/\?$|걸까[.?]?$|일까[.?]?$|인가[.?]?$|을까[.?]?$/.test(t.trim());
+const NEED=/손해|피해|대가|부담|희생/,MONEYEV=/\d+\s*(%|퍼센트|원|만\s*원|억)|학원비|등록금|비용이|올랐/,CONNECT=/^(그런데|그래서|하지만|그러나|그리고|그들은|그는|이는|이런|이처럼|그렇다면|결국|즉|왜냐하면|따라서|게다가|특히|그 )/,REACT=/허탈|충격|분노|놀라|실망|허무|씁쓸|억울/,CLAIM=/가장|손해|허탈|반드시|모두|항상|부당|피해|억울|분명|누구나/,EVID=/\d|%|따르면|조사|근거|자료|통계|보도|발표/;
+const JOSA=/(으로부터|에게서|에서는|으로는|이라면|라면|에서|에게|으로|이란|이라|까지|부터|처럼|보다|하고|이나|에는|에도|은|는|이|가|을|를|에|의|도|로|와|과|만|한|된|인|건|게)$/;
+const stems=t=>t.replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).map(w=>{let p=w;for(let k=0;k<2;k++)p=p.replace(JOSA,"");return p}).filter(w=>w.length>=2).map(w=>w.slice(0,2));
+function sceneOf(t){if(/자백|고백|유튜브|방송|인터뷰/.test(t))return"press";if(/\d+\s*%|학원비|비용|돈/.test(t))return"money";if(isQ(t)||/공정/.test(t))return"question";if(/AI|커닝|부정행위/.test(t))return"tech";if(/시험|수험|합격/.test(t))return"exam";if(/공부|준비|학원|밤/.test(t))return"study";return"city"}
+function emoOf(t){if(isQ(t))return"doubt";if(/허탈|손해|억울|좌절|실망/.test(t))return"sad";if(/충격|자백|폭로|부정행위/.test(t))return"shock";if(/버티|다짐|노력|견디/.test(t))return"determined";return"neutral"}
+function gapsOf(S2){const g=[];for(let i=0;i<S2.length-1;i++){const a=S2[i].t,b=S2[i+1].t,need=b.match(NEED);
+  if(need&&!S2.slice(0,i+1).some(x=>MONEYEV.test(x.t))&&!MONEYEV.test(b)){g.push({after:i,why:`‘${need[0]}’라고 말하기 전에, 왜 ${need[0]}인지 보여 주는 장면이 없어요.`,cite:true});continue}
+  if(CONNECT.test(b)||(EVID.test(b)&&CLAIM.test(a))||(NEED.test(b)&&MONEYEV.test(a))||(REACT.test(b)&&emoOf(a)==="shock"))continue;
+  const sa=new Set(stems(a));if(stems(b).some(w=>sa.has(w)))continue;g.push({after:i,why:`${i+1}번 장면에서 ${i+2}번 장면으로 넘어가는 이유가 없어요.`})}return g}
+
+/* ── 그림 (작업자 서버 · 미리 그린 컷 · 브라우저 저장) ── */
+const artMem=new Map(),artStart=new Map(),artQ=[];let artBusy=false;const ART_MAX=10,ART_EST=45000;
+const used={get(){try{return +sessionStorage.getItem("gui.art.n")||0}catch(e){return 0}},inc(){try{sessionStorage.setItem("gui.art.n",this.get()+1)}catch(e){}}};
+const db=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open("tt-art",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+  return{async get(k){try{const d=await open();return await new Promise(r=>{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}},async set(k,v){try{const d=await open();d.transaction("a","readwrite").objectStore("a").put(v,k)}catch(e){}}}})();
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const keyOf=t=>"g"+hash(t);
+const pct=k=>{const t0=artStart.get(k);if(!t0)return 0;return Math.min(97,Math.round(100*(1-Math.exp(-(Date.now()-t0)/(ART_EST/2.3)))))};
+async function srcOf(t){if(PRE[t])return PRE[t];const k=keyOf(t);if(artMem.has(k))return artMem.get(k);const v=await db.get(k);if(v){artMem.set(k,v);return v}return null}
+function want(t){const k=keyOf(t);if(PRE[t]||artMem.has(k)||artStart.has(k)||artQ.includes(t))return;if(used.get()>=ART_MAX)return;artQ.push(t);pump()}
+async function pump(){if(artBusy)return;const t=artQ.shift();if(!t)return;artBusy=true;const k=keyOf(t);
+  if(!split(S.text).some(s=>s.t===t)){artBusy=false;pump();return}
+  try{used.inc();artStart.set(k,Date.now());paintFeed();
+    const r=await fetch(ART_EP,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sentence:t,scene:sceneOf(t),emotion:emoOf(t),shot:"medium",view:"front",quality:"medium"})});
+    const o=await r.json().catch(()=>({}));if(!r.ok||!o.b64)throw new Error(o.error||r.status);
+    const url=`data:${o.mime||"image/png"};base64,${o.b64}`;artMem.set(k,url);db.set(k,url);
+  }catch(e){artMem.set(k,"fail")}
+  artStart.delete(k);artBusy=false;paintFeed();pump()}
+setInterval(()=>{document.querySelectorAll(".load[data-k]").forEach(n=>{const k=n.dataset.k,p=artStart.has(k)?pct(k):0;n.querySelector("b").textContent=(artStart.has(k)?p:0)+"%";n.querySelector(".bar i").style.width=p+"%";n.querySelector("p").textContent=artStart.has(k)?"AI가 이 컷을 그리고 있어요":"잠시 뒤 이 컷을 그려요"});
+  const busy=[...artStart.keys()];const a=$("#arrive");if(S.view==="webtoon"&&busy.length){const S2=split(S.text),i=S2.findIndex(s=>keyOf(s.t)===busy[0]);a.innerHTML=`${ic("spark","#fff",18)} ${i+1}번 컷이 곧 도착해요`;a.classList.add("show")}else a.classList.remove("show")},250);
+
+/* ── 웹툰 (왼쪽 내 글 · 오른쪽 컷 피드) ── */
+let idleT=null;
+function webtoon(){
+  $("#topR").innerHTML=`<span class="bell">${ic("bell","#191919",30)}</span><div class="tabs">${[["webtoon","웹툰"],["shorts","숏츠"],["podcast","팟캐스트"]].map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("")}</div>`;
+  $("#topR").querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;webtoon()});
+  if(S.first===null)S.first={n:split(S.text).length,g:gapsOf(split(S.text)).length};
+  const L=$("#L");L.classList.remove("white");
+  L.innerHTML=`<div class="mhero"><small>자소서 · 사회 이슈 문항</small><h3>내 글</h3><p id="hm"></p><span style="position:absolute;right:16px;top:50px">${ic("pencil","#fff",24)}</span></div>
+  <div class="btns"><button id="bA">읽은 기사</button><button id="bB">+ 다른 기사</button></div>
+  <div class="card editor"><textarea id="ta" spellcheck="false" placeholder="여기에 써 보세요"></textarea><div class="cnt"><span id="cnt"></span><span>AI는 문장을 고치지 않아요</span></div></div>
+  <div class="card hist" id="hist"></div>
+  <div class="toggle">쓰는 동안 바로 웹툰으로 <button class="sw ${S.live?"":"off"}" id="sw" aria-label="실시간 웹툰"></button></div>`;
+  $("#bA").onclick=()=>go("write");$("#bB").onclick=()=>openSheet("쓰는 중에도 다른 면의 기사를 꺼내 볼 수 있어요");
+  $("#sw").onclick=()=>{S.live=!S.live;$("#sw").classList.toggle("off",!S.live);toast(S.live?"쓰는 동안 바뀐 문장의 그림만 다시 그려요":"실시간 그리기를 껐어요");if(S.live)queueArt()};
+  const ta=$("#ta");ta.value=S.text;
+  ta.oninput=()=>{S.text=ta.value;store.set("gui.text",S.text);paintFeed(true);clearTimeout(idleT);idleT=setTimeout(queueArt,2500)};
+  paintFeed();queueArt();
+}
+function queueArt(){if(!S.live)return;const ta=$("#ta"),c=ta&&document.activeElement===ta?ta.selectionStart:-1;
+  split(S.text).forEach(s=>{if(c>s.start&&c<s.end)return;if(!/[.!?…。"”’]$/.test(s.t))return;want(s.t)})}
+async function paintFeed(typing){
+  if(S.view!=="webtoon")return;const R=$("#R");R.classList.remove("white");
+  const S2=split(S.text),G=gapsOf(S2);
+  $("#hm")&&($("#hm").textContent=`${S2.length}문장 · 그림 ${S2.length}칸 · 끊긴 곳 ${G.length}곳`);
+  $("#cnt")&&($("#cnt").textContent=`${S2.length}문장 · ${S.text.length}자`);
+  if(G.length)S.seenGap=true;
+  const h=$("#hist");if(h){const f=S.first||{n:S2.length,g:G.length};h.innerHTML=`<b>고친 기록</b><br>처음 쓴 글 ${f.n}문장 · 끊긴 곳 ${f.g}곳 → 지금 <b>${S2.length}문장 · 끊긴 곳 ${G.length}곳</b>`}
+  if(S.tab!=="webtoon"){R.innerHTML=`<div class="soon fade">${S.tab==="shorts"?"숏츠":"팟캐스트"}로도 내 글을 볼 수 있어요.<br>오늘은 웹툰으로 대표 시연해요.<br><br><a href="../studio/" target="_blank" rel="noopener">${S.tab==="shorts"?"숏츠":"팟캐스트"} 미리 보기 ↗</a></div>`;return}
+  const gapAt=new Map(G.map(g=>[g.after,g]));
+  const parts=[`<span class="guide">${ic("spark","#6A6FF0",16)} 내 문장 하나가 그림 한 칸이 돼요</span>`];
+  const srcs=await Promise.all(S2.map(s=>srcOf(s.t)));
+  if(S.view!=="webtoon"||S.tab!=="webtoon")return;
+  S2.forEach((s,i)=>{const k=keyOf(s.t),src=srcs[i],ing=artStart.has(k),ok=src&&src!=="fail",isNew=!PRE[s.t]&&ok;
+    const img=ok?`<img src="${src}" alt="" onload="this.classList.add('ok')">`:"";
+    const load=!ok?`<div class="load" data-k="${k}"><div><b>${ing?pct(k):0}%</b><p>${src==="fail"?"그림을 불러오지 못했어요 · 다시 쓰면 다시 그려요":ing?"AI가 이 컷을 그리고 있어요":(S.live?"잠시 뒤 이 컷을 그려요":"실시간 그리기가 꺼져 있어요")}</p><div class="bar"><i style="width:${ing?pct(k):0}%"></i></div></div></div>`:"";
+    parts.push(`<article class="post ${isNew?"new":""}"><div class="ph"><span class="av"><i style="background-image:${ok?`url('${src}')`:"none"}"></i></span><div><b>${i+1}번 컷</b><small class="${!ok?"ing":""}">${ok?(isNew?"방금 새로 그렸어요":"웹툰 · 방금 전"):"AI가 그리는 중"}</small></div></div>
+      <div class="pim">${img}${load}${ok?`<span class="bub">${esc(s.t)}</span>`:""}</div><p class="cap">${esc(s.t)}</p>
+      <div class="pf"><span class="${isNew?"ok":""}">${isNew?"이야기가 이어졌어요":"내가 쓴 문장 그대로"}</span>${ok?`<span class="react"><i style="background:#7FA8FF"></i><i style="background:#B9A8FF"></i><i style="background:#7ED6C8"></i> 이해돼요 ${9+i}</span>`:""}</div></article>`);
+    const g=gapAt.get(i);if(g)parts.push(`<div class="gap"><b>여기서 이야기가 끊겨요</b><p>${i+1}번과 ${i+2}번 사이에 ${esc(g.why)}<br>AI는 어디가 비었는지만 알려 줘요. 채우는 건 내 몫이에요.</p><div class="acts"><button class="p" data-w="${i}">이 자리에 이어 쓰기</button>${g.cite?`<button class="s" data-c="${i}">근거 기사 붙이기</button>`:""}</div></div>`)});
+  if(S.seenGap&&!G.length&&S2.length>1)parts.push(`<div class="solved">${ic("check","#3B6FE0",20)} 끊긴 곳이 없어요 · 이야기가 이어졌어요</div>`);
+  const st=R.scrollTop;R.innerHTML=parts.join("");R.scrollTop=st;
+  const busy=[...artStart.keys()][0];if(busy&&S.lastScroll!==busy){const ld=R.querySelector(`.load[data-k="${busy}"]`);if(ld){ld.closest(".post").scrollIntoView({block:"center",behavior:"smooth"});S.lastScroll=busy}}
+  R.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>caretAfter(+b.dataset.w));
+  R.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>insertAfter(+b.dataset.c,CITE));
+}
+function caretAfter(i){const ta=$("#ta"),S2=split(S.text);if(!ta||!S2[i])return;const p=S2[i].end;ta.focus();ta.setSelectionRange(p,p);toast(`${i+1}번 문장 뒤에 한 문장을 써 보세요`)}
+function insertAfter(i,txt){const ta=$("#ta"),S2=split(S.text);if(!ta||!S2[i])return;const p=S2[i].end;S.text=S.text.slice(0,p)+" "+txt+S.text.slice(p);ta.value=S.text;store.set("gui.text",S.text);ta.focus();ta.setSelectionRange(p+1,p+1+txt.length);paintFeed();clearTimeout(idleT);idleT=setTimeout(queueArt,800);toast("출처와 함께 붙였어요 · 내 말로 고쳐 써도 좋아요")}
+
+/* ── 시작 ── */
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+document.addEventListener("click",e=>{const sh=$("#sheet");if(sh.classList.contains("open")&&!sh.contains(e.target)&&!e.target.closest("#more,#more2,#bB,.toast"))closeSheet()});
+const q=new URLSearchParams(location.search);if(q.get("reset")!==null){S.text=SAMPLE;store.set("gui.text",SAMPLE)}
+go(q.get("v")==="webtoon"?"webtoon":q.get("v")==="write"?"write":"home");
+</script>
+</body>
+</html>
