@@ -449,7 +449,6 @@ h3+.meta{margin-top:4px}
 .wave i{transition:background .25s,transform .25s;transform-origin:center}
 .wave i.on{background:linear-gradient(180deg,#8B6CF2,#5A8EFF)}
 .wave:hover i{opacity:.85}
-.wave.live i.on{animation:eq 1s ease-in-out infinite;animation-delay:calc(var(--i) * -37ms)}
 @keyframes eq{50%{transform:scaleY(.55)}}
 .wave .ph{position:absolute;top:2px;bottom:2px;width:2px;border-radius:1px;background:#191919;transform:translateX(-1px);transition:left .4s cubic-bezier(.2,.8,.2,1)}
 .ln{transition:background .3s,border-color .3s,transform .3s}.ln.on{transform:translateX(4px)}
@@ -643,7 +642,7 @@ function podView(S2,G){const L=podScript(S2,G),cur=Math.min(S.pIdx||0,L.length-1
   const name={A:"민지",B:"준호"};const bars=Array.from({length:46},(_,i)=>6+Math.round(Math.abs(Math.sin(i*1.7)*18+Math.cos(i*.6)*8)));
   return `<div class="fade pdw">${guideHTML("podcast","두 진행자가 내 글을 이야기해요")}
   <div class="card ep"><div class="cover">${ic("users","#fff",34)}</div><div><span class="kc in" style="height:26px">AI 진행자 2명</span><b>${esc(S2[S2.length-1]?S2[S2.length-1].t.slice(0,24):"내 글")}${S2.length&&S2[S2.length-1].t.length>24?"…":""}</b><small>내 글 ${S2.length}문장 · ${Math.floor(dur/60)}분 ${String(dur%60).padStart(2,"0")}초</small></div></div>
-  <div class="wave ${S.pPlay?"live":""}" id="wv">${bars.map((h,i)=>`<i style="height:${h}px;--i:${i}" class="${i/bars.length<(cur+1)/L.length?"on":""}"></i>`).join("")}<span class="ph" style="left:${(cur+1)/L.length*100}%"></span></div>
+  <div class="wave" id="wv">${bars.map((h,i)=>`<i style="height:${h}px;--i:${i}" class="${i/bars.length<(cur+(S.pPlay?0:1))/L.length?"on":""}"></i>`).join("")}<span class="ph" style="left:${(cur+(S.pPlay?0:1))/L.length*100}%"></span></div>
   <div class="ptime"><span>${Math.floor(cur*dur/L.length/60)}:${String(Math.round(cur*dur/L.length)%60).padStart(2,"0")}</span><span>${Math.floor(dur/60)}:${String(dur%60).padStart(2,"0")}</span></div>
   <div class="pctl"><span>1.0x</span><button id="pb" class="sk">−15</button><button class="play" id="pp">${S.pPlay?'<i></i><i></i>':ic("play","#fff",28,"#fff")}</button><button id="pf" class="sk">+15</button><span>${ic("tree","#555",22)}</span></div>
   <h4 class="sct">대본 <small>진행자의 말이 내 문장과 이어져요</small></h4>
@@ -657,14 +656,17 @@ const podAud={a:null,tok:0,n:0,mem:new Map()};
 async function podSrc(t){if(POD_PRE[t])return POD_PRE[t];if(podAud.mem.has(t))return podAud.mem.get(t);if(podAud.n>=20)return null;podAud.n++;
   try{const r=await fetch(POD_TTS,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});if(!r.ok)return null;const u=URL.createObjectURL(await r.blob());podAud.mem.set(t,u);return u}catch(e){return null}}
 function podStop(){podAud.tok++;clearInterval(podT);if(podAud.a){try{podAud.a.pause()}catch(e){}podAud.a=null}}
-function podSay(url){return new Promise(res=>{let done=false;const fin=ms=>{if(done)return;done=true;setTimeout(res,ms)};
-  if(!url)return fin(2200);const a=new Audio(url);podAud.a=a;a.onended=()=>fin(350);a.onerror=()=>fin(2200);a.play().catch(()=>fin(2200))})}
+function podFill(f){const w=$("#wv");if(!w)return;const bs=w.querySelectorAll("i");bs.forEach((b,i)=>b.classList.toggle("on",i/bs.length<f));const ph=w.querySelector(".ph");if(ph)ph.style.left=(f*100)+"%"}
+function podSay(url,a0,a1,tok){return new Promise(res=>{let done=false,raf=0;const t0=performance.now();
+  const tick=()=>{if(tok!==podAud.tok)return;const a=podAud.a,p=a&&a.duration&&isFinite(a.duration)?a.currentTime/a.duration:(performance.now()-t0)/2200;podFill(a0+(a1-a0)*Math.min(1,p));raf=requestAnimationFrame(tick)};
+  const fin=ms=>{if(done)return;done=true;cancelAnimationFrame(raf);if(tok===podAud.tok)podFill(a1);setTimeout(res,ms)};
+  tick();if(!url){podAud.a=null;return setTimeout(()=>fin(0),2200)}const a=new Audio(url);podAud.a=a;a.onended=()=>fin(350);a.onerror=()=>{podAud.a=null;setTimeout(()=>fin(0),2200)};a.play().catch(()=>{podAud.a=null;setTimeout(()=>fin(0),2200)})})}
 async function podRun(){const tok=++podAud.tok;
   while(tok===podAud.tok&&S.pPlay){
     if(S.view!=="webtoon"||S.tab!=="podcast"){S.pPlay=false;podStop();return}
     const S2=split(S.text),L=podScript(S2,gapsOf(S2)),l=L[Math.min(S.pIdx||0,L.length-1)];
     const url=l&&!l.stop?await podSrc(l.t):null;if(tok!==podAud.tok||!S.pPlay)return;
-    await podSay(url);if(tok!==podAud.tok||!S.pPlay)return;
+    const ci=Math.min(S.pIdx||0,L.length-1);await podSay(url,ci/L.length,(ci+1)/L.length,tok);if(tok!==podAud.tok||!S.pPlay)return;
     if((S.pIdx||0)>=L.length-1){S.pPlay=false;podAud.a=null;paintFeed();return}
     S.pIdx=(S.pIdx||0)+1;paintFeed()}}
 function bindPod(S2){const L=podScript(S2,gapsOf(S2));const step=d=>{S.pIdx=Math.max(0,Math.min(L.length-1,(S.pIdx||0)+d));paintFeed();if(S.pPlay){podStop();podRun()}};
