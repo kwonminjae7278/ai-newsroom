@@ -1062,7 +1062,7 @@ setInterval(()=>{document.querySelectorAll(".load[data-k]").forEach(n=>{const k=
 let idleT=null;
 function webtoon(){
   $("#topR").innerHTML=`<span class="bell">${ic("bell","#191919",30)}</span><div class="tabs">${[["webtoon","웹툰"],["shorts","숏츠"],["podcast","팟캐스트"]].map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("")}</div>`;
-  $("#topR").querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(S.pPlay){S.pPlay=false;podStop()}S.tab=b.dataset.t;webtoon()});
+  $("#topR").querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(S.pPlay){S.pPlay=false;podStop()}S.tab=b.dataset.t;WTIP.until=Date.now()+3000;webtoon()});
   if(S.first===null)S.first={n:split(S.text).length,g:gapsOf(split(S.text)).length};
   const L=$("#L");L.classList.remove("white");
   L.innerHTML=`<div class="mhero"><small>자소서 · 사회 이슈 문항</small><h3>내 글</h3><p id="hm"></p></div>
