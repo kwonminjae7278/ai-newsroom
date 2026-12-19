@@ -540,6 +540,12 @@ h3+.meta+.hrow,h3+.meta+.wgrid,h3+.meta+.chips{margin-top:16px}
 .anstat span{font-size:13.5px;color:var(--blueTx);font-weight:700}
 .anstat .anbar{margin-top:10px}
 .anstat .anbar i{animation-duration:4.2s}
+/* 20 Dec: 컷 프로필 원형 정리 · 내 글 카드 연하게 · 안내 칩 3초 */
+.post .ph .av{width:40px;height:40px;border-radius:50%;padding:2px;display:block;flex:none;background:linear-gradient(135deg,#4C86FA,#7C6CF2)}
+.post .ph .av i{width:100%;height:100%;border-radius:50%;border:2px solid #fff;background-color:#EEF3FF;background-size:cover;background-position:center 28%;background-repeat:no-repeat}
+.mhero{background:linear-gradient(135deg,rgba(76,134,250,.8),rgba(124,108,242,.8));box-shadow:0 8px 18px rgba(64,90,230,.14)}
+.guide{overflow:hidden;transition:opacity .35s ease,height .35s ease,margin .35s ease,padding .35s ease}
+.guide.out{opacity:0;height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0}
 </style>
 </head>
 <body>
@@ -595,6 +601,11 @@ function fit(){const d=$("#dev"),s=Math.min(innerWidth/(900+40),innerHeight/(108
 addEventListener("resize",fit);fit();
 
 /* ── 상태 ── */
+const GUIDE={seen:{},t:{}};
+function guideHTML(tab,txt){return GUIDE.seen[tab]?"":`<span class="guide" data-g="${tab}">${ic("spark","#6A6FF0",16)} ${txt}</span>`}
+function guideArm(tab){if(GUIDE.seen[tab]||GUIDE.t[tab])return;GUIDE.t[tab]=setTimeout(()=>{GUIDE.seen[tab]=true;GUIDE.t[tab]=null;
+  const g=document.querySelector(`#R .guide[data-g="${tab}"]`);if(g){g.classList.add("out");setTimeout(()=>g.remove(),380)}},3000)}
+function guideReset(){Object.values(GUIDE.t).forEach(clearTimeout);GUIDE.seen={};GUIDE.t={}}
 const S={view:"home",art:null,tab:"webtoon",text:store.get("gui.text")||SAMPLE,first:null,live:true,seenGap:false};
 const NEWS=[{src:"서울신문 · 사회",t:"“AI로 부정행위 했다” 세무사 수석 합격자 자백"},{src:"연합뉴스 · 사회",t:"취업 준비 비용, 20대 부담 가장 커"},{src:"한겨레 · 교육",t:"시험장 AI 커닝, 막을 방법 있나"},{src:"뉴시스 · 금융",t:"취업 학원비 5년 새 20% 올라"},{src:"매일경제 · 경제",t:"AI 세무 도구, 세무사 일자리 바꿀까"},{src:"동아일보 · 정치",t:"국가자격시험 부정행위 대책 나온다"}];
 const NEXT=[["금융","취업 학원비 5년 새 20% 올라","준비하는 데 드는 돈","#E3EDFF","#3D7BF7"],["정치·행정","국가자격시험 부정행위 대책","시험은 공정한가","#EEE9FF","#7C6CF2"],["IT·교육","시험장 AI 커닝 막는 기술","다시 안 일어나려면","#DDF5F1","#0E9F8E"]];
@@ -603,7 +614,7 @@ const NEXT=[["금융","취업 학원비 5년 새 20% 올라","준비하는 데 �
 function rail(){const sel=S.view==="home"?0:S.view==="community"?2:1;$("#rail").innerHTML=[["home","홈"],["pen","글쓰기"],["users","커뮤니티"],["user","마이페이지"]].map(([n,l],i)=>`<button data-i="${i}" class="${i===sel?"on":""}">${ic(n,"currentColor",30)}<span>${l}</span></button>`).join("");
   $("#rail").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0)go("home");else if(i===1)go(S.view==="home"||S.view==="community"?"write":S.view);else if(i===2)go("community");else if(i===3)openOnb(1);else toast("UT에서는 홈 · 글쓰기 화면만 보여 드려요")})}
 
-function go(v){clearTimeout(S.shT);if($("#tkf").classList.contains("open"))tankClose();S.view=v;closeSheet();rail();({home:home,write:write,webtoon:webtoon,community:community})[v]();$("#L").scrollTop=0;$("#R").scrollTop=0}
+function go(v){clearTimeout(S.shT);if(S.pPlay){S.pPlay=false;podStop()}if(v==="webtoon"&&S.view!=="webtoon")guideReset();if($("#tkf").classList.contains("open"))tankClose();S.view=v;closeSheet();rail();({home:home,write:write,webtoon:webtoon,community:community})[v]();$("#L").scrollTop=0;$("#R").scrollTop=0}
 
 
 
@@ -613,7 +624,7 @@ const OPN=/걸까|아닐까|해야|생각|라면|봐야|문제|공정/;
 function shortsView(S2,G){
   const late=S2.length>1&&!OPN.test(S2[0].t)&&S2.slice(1).some(x=>OPN.test(x.t));
   const cur=Math.min(S.sIdx||0,S2.length-1),dur=S2.length*6;
-  return `<div class="fade shw"><span class="guide">${ic("spark","#6A6FF0",16)} 내 문장 하나가 장면 하나 · 자막 한 줄이 돼요</span>
+  return `<div class="fade shw">${guideHTML("shorts","내 문장 하나가 장면 하나 · 자막 한 줄이 돼요")}
   <div class="phone"><div class="segs">${S2.map((_,i)=>`<i class="${i<cur?"done":i===cur?"on":""}"></i>`).join("")}</div>
   <img src="${SIMG(cur)}" alt=""><div class="shade"></div>
   <div class="cap">${esc(S2[cur]?S2[cur].t:"")}</div>
@@ -630,7 +641,7 @@ function podScript(S2,G){const out=[];const gapAt=new Set(G.map(g=>g.after));
   return out}
 function podView(S2,G){const L=podScript(S2,G),cur=Math.min(S.pIdx||0,L.length-1),dur=S2.length*30;
   const name={A:"민지",B:"준호"};const bars=Array.from({length:46},(_,i)=>6+Math.round(Math.abs(Math.sin(i*1.7)*18+Math.cos(i*.6)*8)));
-  return `<div class="fade pdw"><span class="guide">${ic("spark","#6A6FF0",16)} 두 진행자가 내 글을 이야기해요</span>
+  return `<div class="fade pdw">${guideHTML("podcast","두 진행자가 내 글을 이야기해요")}
   <div class="card ep"><div class="cover">${ic("users","#fff",34)}</div><div><span class="kc in" style="height:26px">AI 진행자 2명</span><b>${esc(S2[S2.length-1]?S2[S2.length-1].t.slice(0,24):"내 글")}${S2.length&&S2[S2.length-1].t.length>24?"…":""}</b><small>내 글 ${S2.length}문장 · ${Math.floor(dur/60)}분 ${String(dur%60).padStart(2,"0")}초</small></div></div>
   <div class="wave ${S.pPlay?"live":""}" id="wv">${bars.map((h,i)=>`<i style="height:${h}px;--i:${i}" class="${i/bars.length<(cur+1)/L.length?"on":""}"></i>`).join("")}<span class="ph" style="left:${(cur+1)/L.length*100}%"></span></div>
   <div class="ptime"><span>${Math.floor(cur*dur/L.length/60)}:${String(Math.round(cur*dur/L.length)%60).padStart(2,"0")}</span><span>${Math.floor(dur/60)}:${String(dur%60).padStart(2,"0")}</span></div>
@@ -639,10 +650,27 @@ function podView(S2,G){const L=podScript(S2,G),cur=Math.min(S.pIdx||0,L.length-1
   ${L.map((l,i)=>`<div class="ln ${l.who} ${i===cur?"on":""} ${l.stop?"stop":""}"><span class="av" style="background:${l.who==="A"?"#7C6CF2":"#5A8EFF"}">${l.who}</span><div><b>${name[l.who]}</b>${l.stop?'<em class="st">독자가 멈추는 곳</em>':`<em>내 문장 ${l.n}</em>`}<p>${esc(l.t)}</p></div></div>`).join("")}
   <button class="ask">${ic("mic","#fff",20)}<b>진행자에게 말로 물어보기</b><small>실시간 음성</small></button></div>`}
 let podT=null;
-function bindPod(S2){const L=podScript(S2,gapsOf(S2));const step=d=>{S.pIdx=Math.max(0,Math.min(L.length-1,(S.pIdx||0)+d));paintFeed()};
+/* 팟캐스트 재생 · 진행자가 내 문장을 실제 목소리로 읽어요 (내 문장 3개는 미리 만든 음성, 그 외는 /tts) */
+const POD_TTS="https://thinktank-live.kwonminjae098.workers.dev/tts";
+const POD_PRE={"세무사 수석이 AI로 부정행위를 했다고 자백했다.":"../studio/shorts/s1.mp3","가장 허탈한 건 정직하게 준비한 수험생이다.":"../studio/shorts/s2.mp3","정직한 사람이 손해 보는 시험이라면, 공정은 누구를 위한 걸까.":"../studio/shorts/s3.mp3"};
+const podAud={a:null,tok:0,n:0,mem:new Map()};
+async function podSrc(t){if(POD_PRE[t])return POD_PRE[t];if(podAud.mem.has(t))return podAud.mem.get(t);if(podAud.n>=20)return null;podAud.n++;
+  try{const r=await fetch(POD_TTS,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});if(!r.ok)return null;const u=URL.createObjectURL(await r.blob());podAud.mem.set(t,u);return u}catch(e){return null}}
+function podStop(){podAud.tok++;clearInterval(podT);if(podAud.a){try{podAud.a.pause()}catch(e){}podAud.a=null}}
+function podSay(url){return new Promise(res=>{let done=false;const fin=ms=>{if(done)return;done=true;setTimeout(res,ms)};
+  if(!url)return fin(2200);const a=new Audio(url);podAud.a=a;a.onended=()=>fin(350);a.onerror=()=>fin(2200);a.play().catch(()=>fin(2200))})}
+async function podRun(){const tok=++podAud.tok;
+  while(tok===podAud.tok&&S.pPlay){
+    if(S.view!=="webtoon"||S.tab!=="podcast"){S.pPlay=false;podStop();return}
+    const S2=split(S.text),L=podScript(S2,gapsOf(S2)),l=L[Math.min(S.pIdx||0,L.length-1)];
+    const url=l&&!l.stop?await podSrc(l.t):null;if(tok!==podAud.tok||!S.pPlay)return;
+    await podSay(url);if(tok!==podAud.tok||!S.pPlay)return;
+    if((S.pIdx||0)>=L.length-1){S.pPlay=false;podAud.a=null;paintFeed();return}
+    S.pIdx=(S.pIdx||0)+1;paintFeed()}}
+function bindPod(S2){const L=podScript(S2,gapsOf(S2));const step=d=>{S.pIdx=Math.max(0,Math.min(L.length-1,(S.pIdx||0)+d));paintFeed();if(S.pPlay){podStop();podRun()}};
   $("#pb").onclick=()=>step(-1);$("#pf").onclick=()=>step(1);
-  $("#pp").onclick=()=>{S.pPlay=!S.pPlay;clearInterval(podT);if(S.pPlay)podT=setInterval(()=>{if(S.view!=="webtoon"||S.tab!=="podcast"){clearInterval(podT);S.pPlay=false;return}if((S.pIdx||0)>=L.length-1){S.pPlay=false;clearInterval(podT)}step(1)},2200);paintFeed()};
-  $("#wv").onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;S.pIdx=Math.max(0,Math.min(L.length-1,Math.floor(f*L.length)));paintFeed()};
+  $("#pp").onclick=()=>{S.pPlay=!S.pPlay;podStop();if(S.pPlay&&(S.pIdx||0)>=L.length-1)S.pIdx=0;paintFeed();if(S.pPlay)podRun()};
+  $("#wv").onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;S.pIdx=Math.max(0,Math.min(L.length-1,Math.floor(f*L.length)));paintFeed();if(S.pPlay){podStop();podRun()}};
   $("#R").querySelector(".ask").onclick=()=>toast("말로 물어보면 진행자가 그 대목부터 다시 이야기해요 (실시간 음성)");
   const on=$("#R").querySelector(".ln.on");on&&S.pIdx&&on.scrollIntoView({block:"nearest",behavior:"smooth"})}
 
@@ -1028,7 +1056,7 @@ setInterval(()=>{document.querySelectorAll(".load[data-k]").forEach(n=>{const k=
 let idleT=null;
 function webtoon(){
   $("#topR").innerHTML=`<span class="bell">${ic("bell","#191919",30)}</span><div class="tabs">${[["webtoon","웹툰"],["shorts","숏츠"],["podcast","팟캐스트"]].map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("")}</div>`;
-  $("#topR").querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;webtoon()});
+  $("#topR").querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(S.pPlay){S.pPlay=false;podStop()}S.tab=b.dataset.t;webtoon()});
   if(S.first===null)S.first={n:split(S.text).length,g:gapsOf(split(S.text)).length};
   const L=$("#L");L.classList.remove("white");
   L.innerHTML=`<div class="mhero"><small>자소서 · 사회 이슈 문항</small><h3>내 글</h3><p id="hm"></p></div>
@@ -1052,10 +1080,10 @@ async function paintFeed(typing){
   $("#cnt")&&($("#cnt").textContent=`${S2.length}문장 · ${S.text.length}자`);kwCard($("#kw1"),true);
   if(G.length)S.seenGap=true;
   const h=$("#hist");if(h){const f=S.first||{n:S2.length,g:G.length};h.innerHTML=`<b>고친 기록</b><br>처음 쓴 글 ${f.n}문장 · 끊긴 곳 ${f.g}곳 → 지금 <b>${S2.length}문장 · 끊긴 곳 ${G.length}곳</b>`}
-  if(S.tab==="shorts"){R.innerHTML=shortsView(S2,G);bindShorts(S2);return}
-  if(S.tab==="podcast"){R.innerHTML=podView(S2,G);bindPod(S2);return}
+  if(S.tab==="shorts"){R.innerHTML=shortsView(S2,G);bindShorts(S2);guideArm("shorts");return}
+  if(S.tab==="podcast"){R.innerHTML=podView(S2,G);bindPod(S2);guideArm("podcast");return}
   const gapAt=new Map(G.map(g=>[g.after,g]));
-  const parts=[`<span class="guide">${ic("spark","#6A6FF0",16)} 내 문장 하나가 그림 한 칸이 돼요</span>`];
+  const parts=[guideHTML("webtoon","내 문장 하나가 그림 한 칸이 돼요")];
   const srcs=await Promise.all(S2.map(s=>srcOf(s.t)));
   if(S.view!=="webtoon"||S.tab!=="webtoon")return;
   S2.forEach((s,i)=>{const k=keyOf(s.t),src=srcs[i],ing=artStart.has(k),ok=src&&src!=="fail",isNew=!PRE[s.t]&&ok;
@@ -1066,7 +1094,7 @@ async function paintFeed(typing){
       ${S.fb&&S.fb.i===i?fbPanel(S2,G,i):""}<div class="pf"><span class="${isNew?"ok":""}">${isNew?"이야기가 이어졌어요":"내가 쓴 문장 그대로"}</span>${ok?`<button class="fbbtn" data-fb="${i}"><span class="fbav">${TEAM.map(m=>`<img src="${FACES[m[0]]}" alt="" style="border-color:${m[3]}">`).join("")}</span>팀 피드백</button>`:""}</div></article>`);
     const g=gapAt.get(i);if(g)parts.push(`<div class="gap"><b>여기서 이야기가 끊겨요</b><p>${i+1}번과 ${i+2}번 사이에 ${esc(g.why)}<br>AI는 어디가 비었는지만 알려 줘요. 채우는 건 내 몫이에요.</p><div class="acts"><button class="p" data-w="${i}">이 자리에 이어 쓰기</button>${g.cite?`<button class="s" data-c="${i}">근거 기사 붙이기</button>`:""}</div></div>`)});
   if(S.seenGap&&!G.length&&S2.length>1)parts.push(`<div class="solved">${ic("check","#3B6FE0",20)} 끊긴 곳이 없어요 · 이야기가 이어졌어요</div>`);
-  const st=R.scrollTop;R.innerHTML=parts.join("");R.scrollTop=st;
+  const st=R.scrollTop;R.innerHTML=parts.join("");R.scrollTop=st;guideArm("webtoon");
   const busy=[...artStart.keys()][0];if(busy&&S.lastScroll!==busy){const ld=R.querySelector(`.load[data-k="${busy}"]`);if(ld){const po=ld.closest(".post");R.scrollTo({top:Math.max(0,po.offsetTop-R.clientHeight/2+po.offsetHeight/2),behavior:"smooth"});S.lastScroll=busy}}
   R.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{const i=+b.dataset.fb;S.fb=S.fb&&S.fb.i===i?null:{i,r:"pd"};paintFeed()});
   R.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{S.fb={i:+b.dataset.fi,r:b.dataset.fr};paintFeed()});
